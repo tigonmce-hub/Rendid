@@ -5,6 +5,8 @@ import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.provider.Settings
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -118,6 +120,46 @@ class MainActivity : Activity() {
         game.addView(button("ESCOLHER JOGO INSTALADO", purple) { chooseGame() })
         if (selectedPackage.isNotBlank()) { gap(game, 7); game.addView(button("ABRIR JOGO") { launchSelected() }) }
         root.addView(game)
+
+        val setup = card()
+        setup.addView(text("BEM-VINDO AO RENDID", 16f, Color.WHITE, true))
+        setup.addView(text("Configure o Shizuku e a permissão de sobreposição para usar os controles enquanto joga.", 11f, Color.LTGRAY))
+        gap(setup, 8)
+        setup.addView(button(if (Settings.canDrawOverlays(this)) "SOBREPOSIÇÃO AUTORIZADA" else "PERMITIR APARECER SOBRE OUTROS APPS", purple) {
+            if (!Settings.canDrawOverlays(this)) startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+        })
+        gap(setup, 6)
+        setup.addView(button("INICIAR PAINEL FLUTUANTE") {
+            if (!Settings.canDrawOverlays(this)) {
+                Toast.makeText(this, "Autorize aparecer sobre outros apps.", Toast.LENGTH_LONG).show()
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+            } else {
+                val i = Intent(this, GameOverlayService::class.java)
+                if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+            }
+        })
+        root.addView(setup)
+
+        val gameTools = card()
+        gameTools.addView(text("BOOST DE JOGO • POR PACOTE", 14f, cyan, true))
+        gameTools.addView(text("Intervenções do Android Game Mode, quando suportadas pela ROM.", 11f, Color.LTGRAY))
+        gap(gameTools, 8)
+        gameTools.addView(button("TURBINAR JOGO • PERFORMANCE", purple) { setGameMode("performance") })
+        gap(gameTools, 6)
+        gameTools.addView(button("MODO BATERIA", panel2) { setGameMode("battery") })
+        gap(gameTools, 6)
+        gameTools.addView(button("PAPELÃO EXTREMO • ESCALA 70%", Color.rgb(93, 58, 145)) { setPaperMode(true) })
+        gap(gameTools, 6)
+        gameTools.addView(button("DESATIVAR PAPELÃO / RESTAURAR", panel2) { setPaperMode(false) })
+        gap(gameTools, 6)
+        gameTools.addView(button("HZ MÁXIMO DISPONÍVEL", panel2) { setMaxHz(true) })
+        gap(gameTools, 6)
+        gameTools.addView(button("RESTAURAR HZ ANTERIOR", panel2) { setMaxHz(false) })
+        gap(gameTools, 6)
+        gameTools.addView(button("TELA ESTICADA 4:3 • TESTE TEMPORÁRIO", panel2) { setStretch(true) })
+        gap(gameTools, 6)
+        gameTools.addView(button("RESTAURAR TAMANHO ORIGINAL DA TELA", panel2) { setStretch(false) })
+        root.addView(gameTools)
 
         val access = card()
         access.addView(text(if (ready()) "SHIZUKU AUTORIZADO" else "SHIZUKU NÃO CONECTADO", 13f, if (ready()) cyan else Color.YELLOW, true))
