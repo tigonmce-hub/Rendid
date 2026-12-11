@@ -84,6 +84,8 @@ class MainActivity : Activity() {
         render()
     }
 
+    private fun profilePrefKey() = if (selectedPackage.isBlank()) "profile_default" else "profile_" + selectedPackage
+
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
     private fun shape(c: Int, r: Int = 18) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
     private fun text(s: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
@@ -131,7 +133,7 @@ class MainActivity : Activity() {
         listOf("EXTREMO", "EQUILIBRADO", "BATERIA", "PERSONALIZADO").chunked(2).forEach { pair ->
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             pair.forEach { name ->
-                line.addView(button(name, if (prefs.getString("profile", "EQUILIBRADO") == name) purple else panel2) { applyProfile(name) },
+                line.addView(button(name, if (prefs.getString(profilePrefKey(), "EQUILIBRADO") == name) purple else panel2) { applyProfile(name) },
                     LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(2)) })
             }
             profile.addView(line)
@@ -339,7 +341,7 @@ class MainActivity : Activity() {
     private fun applyProfile(name: String) {
         if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
         if (name == "PERSONALIZADO") {
-            prefs.edit().putString("profile", name).apply()
+            prefs.edit().putString(profilePrefKey(), name).apply()
             Toast.makeText(this, "Personalizado: configure os controles individualmente.", Toast.LENGTH_LONG).show()
             render(); return
         }
@@ -358,7 +360,7 @@ class MainActivity : Activity() {
                     applyBlocking(opt)
                     prefs.edit().putBoolean("enabled_" + id, true).commit()
                 }
-                prefs.edit().putString("profile", name).commit()
+                prefs.edit().putString(profilePrefKey(), name).commit()
                 runOnUiThread { Toast.makeText(this, "Perfil " + name + " aplicado.", Toast.LENGTH_LONG).show(); render() }
             } catch (e: Exception) {
                 runOnUiThread { Toast.makeText(this, "Perfil incompleto: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show(); render() }
