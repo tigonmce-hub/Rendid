@@ -63,6 +63,17 @@ class MainActivity : Activity() {
         Opt("background", "Apps de Fundo Restritos", "Restringe execução em segundo plano somente para o pacote escolhido.", true)
     )
 
+    private val categories = linkedMapOf(
+        "GPU" to listOf("Clock Sustentado", "Guarda Térmica", "Bloquear Economia", "Limpar Memória"),
+        "TELA E RENDERIZAÇÃO" to listOf("Hz Máximo", "Sem Desfoque", "Animações Leves", "Interface Vulkan", "Papelão Extremo"),
+        "CPU" to listOf("Pausar Backup", "Bloqueio de Alarmes", "Pausar Compilação", "Bloqueio de Despertar", "Pausar Loja"),
+        "ÁUDIO" to listOf("Passos Altos", "Graves Fortes", "Agudos Cristalinos", "Clareza de Voz", "Volume Extra (+6 dB)", "Limitador", "Compressão", "Som 3D no Fone", "Graves Limpos", "Volume Automático", "Sem Sons do Sistema", "Exclusividade de Áudio"),
+        "REDE" to listOf("Sem Teste de Conexão", "TCP Turbo", "Travar no Wi-Fi", "Sem Troca de Rede", "Internet pro Jogo", "Economia Só pro Jogo", "Pausar Nuvem", "Bluetooth Off no Jogo", "NFC Off no Jogo", "DNS Rápido", "DNS Sem Anúncios", "Dados em Repouso no Wi-Fi", "Sem Atualização Automática", "Sem Wi-Fi Automático", "Sem Busca em Segundo Plano"),
+        "VISUAL" to listOf("Cores Vivas", "Nível de Cor", "Anti-Serrilhado 4x", "ANGLE Renderer", "Modo HD", "Cores Reais", "Hz Sem Queda", "Gráficos Limpos", "Cores em Faixas", "Bordas Serrilhadas", "Menos Travadinhas"),
+        "TOQUE E CONTROLES" to listOf("Toque Rápido", "Toque Duplo Rápido", "Bordas Livres", "Navegação Fixa", "Rotação Travada", "Sem Vibração", "Mira DPI", "Zero Animação", "Velocidade do Ponteiro"),
+        "SISTEMA" to listOf("Congelar Sistema da Marca", "GPS Off no Jogo", "Sem Sobreposições", "Sem Ok Google no Jogo", "Sem Realce de Vídeo da Marca", "Apps de Fundo Restritos", "Jogo Offline (IA)", "Sensores Só pro Jogo", "Sem Freio Térmico no Jogo", "Armazenamento Rápido", "Limpar Cache Geral", "Otimização Noturna")
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         selectedPackage = prefs.getString("selected_game", "") ?: ""
@@ -142,6 +153,55 @@ class MainActivity : Activity() {
             setAngle(!prefs.getBoolean("angle_" + selectedPackage, false))
         })
         root.addView(angle)
+
+        categories.forEach { (category, items) ->
+            val section = card()
+            val accent = when (category) {
+                "GPU" -> cyan
+                "TELA E RENDERIZAÇÃO", "VISUAL" -> purple
+                "ÁUDIO" -> Color.rgb(255, 180, 95)
+                "REDE" -> Color.rgb(100, 220, 160)
+                "TOQUE E CONTROLES" -> Color.rgb(255, 130, 180)
+                else -> Color.WHITE
+            }
+            section.addView(text(category + " • " + items.size + " AJUSTES", 13f, accent, true))
+            gap(section, 6)
+            items.forEachIndexed { index, item ->
+                val supported = when (item) {
+                    "Sem Desfoque", "Animações Leves", "Zero Animação", "Sem Sons do Sistema",
+                    "DNS Rápido", "DNS Sem Anúncios", "GPS Off no Jogo", "Apps de Fundo Restritos",
+                    "Rotação Travada", "Sem Vibração", "ANGLE Renderer", "Papelão Extremo" -> true
+                    else -> false
+                }
+                val detail = when (item) {
+                    "Papelão Extremo" -> "ANGLE por jogo; o efeito de textura depende do driver e do jogo."
+                    "ANGLE Renderer" -> "Seleção do driver ANGLE para o pacote escolhido."
+                    "Sem Desfoque", "Animações Leves", "Zero Animação", "Sem Sons do Sistema",
+                    "DNS Rápido", "DNS Sem Anúncios", "GPS Off no Jogo", "Apps de Fundo Restritos",
+                    "Rotação Travada", "Sem Vibração" -> "Disponível em OPÇÕES FUNCIONAIS."
+                    else -> "Ainda sem implementação compatível confirmada; não altera o aparelho."
+                }
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(7), 0, dp(7))
+                }
+                val infoBox = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                }
+                infoBox.addView(text(item, 12f, Color.WHITE, true))
+                infoBox.addView(text(detail, 10f, Color.LTGRAY))
+                row.addView(infoBox)
+                row.addView(text(if (supported) "DISPONÍVEL" else "EM DESENVOLVIMENTO", 9f,
+                    if (supported) cyan else Color.GRAY, true))
+                section.addView(row)
+                if (index < items.lastIndex) section.addView(View(this).apply {
+                    setBackgroundColor(Color.rgb(42, 51, 70))
+                }, LinearLayout.LayoutParams(-1, dp(1)))
+            }
+            root.addView(section)
+        }
 
         val info = card()
         info.addView(text("RECURSOS QUE NÃO VOU FINGIR QUE FUNCIONAM", 12f, cyan, true))
