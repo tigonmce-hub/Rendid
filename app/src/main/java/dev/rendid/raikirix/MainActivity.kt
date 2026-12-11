@@ -122,6 +122,15 @@ class MainActivity : Activity() {
         if (selectedPackage.isNotBlank()) { gap(game, 7); game.addView(button("ABRIR JOGO") { launchSelected() }) }
         root.addView(game)
 
+        val report = DeviceDiagnostics.collect(this)
+        val deviceCard = card()
+        deviceCard.addView(text("DIAGNÓSTICO REAL DO APARELHO", 14f, cyan, true))
+        deviceCard.addView(text(report.manufacturer + " " + report.model + " • " + report.device, 15f, Color.WHITE, true))
+        deviceCard.addView(text("SoC: " + report.soc + "\nAndroid " + report.android + " (API " + report.sdk + ") • RAM: " + report.ramGb + "\nGPU: " + report.glRenderer + "\n" + report.glVersion + "\n" + report.vulkan + "\nTela: " + report.maxHz + " • Thermal: " + report.thermal + "\nABI: " + report.abi, 11f, Color.LTGRAY))
+        gap(deviceCard, 8)
+        deviceCard.addView(button("TESTAR RECURSOS E PERMISSÕES COM SHIZUKU", purple) { runHardwareTests() })
+        root.addView(deviceCard)
+
         val setup = card()
         setup.addView(text("BEM-VINDO AO RENDID", 16f, Color.WHITE, true))
         setup.addView(text("Configure o Shizuku e a permissão de sobreposição para usar os controles enquanto joga.", 11f, Color.LTGRAY))
@@ -382,6 +391,35 @@ class MainActivity : Activity() {
     }
 
 
+
+    private fun runHardwareTests() {
+        if (!ready()) { Toast.makeText(this, "Conecte e autorize Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            val results = ArrayList<String>()
+            fun probe(label: String, command: String, expected: (String) -> Boolean) {
+                try {
+                    val out = shell(command).trim()
+                    results.add(label + ": " + if (expected(out)) "OK — " + out.take(160) else "NÃO CONFIRMADO — " + out.take(160))
+                } catch (e: Exception) {
+                    results.add(label + ": FALHOU — " + (e.message ?: "erro"))
+                }
+            }
+            probe("Game Mode", "cmd game list-modes " + safePkg()) { !it.contains("Unknown", true) && !it.contains("Error", true) }
+            probe("Intervenção Papelão", "device_config get game_overlay " + safePkg()) { true }
+            probe("ANGLE por pacote", "settings get global angle_gl_driver_selection_pkgs") { true }
+            probe("Driver ANGLE", "settings get global angle_gl_driver_selection_values") { true }
+            probe("GPU clock legível", "for f in /sys/class/kgsl/kgsl-3d0/gpuclk /sys/class/devfreq/*gpu*/cur_freq /sys/class/devfreq/*mali*/cur_freq; do [ -r \\"\\$f\\" ] && echo \\"\\$f=$(cat \\"\\$f\\" 2>/dev/null)\\"; done") { it.isNotBlank() }
+            probe("CPU clock legível", "for f in /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq; do [ -r \\"\\$f\\" ] && echo \\"\\$f=$(cat \\"\\$f\\" 2>/dev/null)\\"; done") { it.isNotBlank() }
+            probe("Game package instalado", "pm path " + safePkg()) { it.startsWith("package:") }
+            val summary = results.joinToString("\\n\\n")
+            runOnUiThread {
+                AlertDialog.Builder(this).setTitle("Teste de recursos • " + selectedLabel)
+                    .setMessage(summary + "\\n\\nLeitura de clock é somente monitoramento. Não altera frequência nem remove limites térmicos.")
+                    .setPositiveButton("OK", null).show()
+            }
+        }.start()
+    }
+
     private fun setGameMode(mode: String) {
         if (selectedPackage.isBlank()) { Toast.makeText(this, "Escolha um jogo instalado primeiro.", Toast.LENGTH_LONG).show(); return }
         if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
@@ -409,7 +447,7 @@ class MainActivity : Activity() {
                         val old = shell("device_config get game_overlay " + pkg).trim()
                         prefs.edit().putString(key, if (old == "null") "__NULL__" else old).commit()
                     }
-                    shell("device_config put game_overlay " + pkg + " 'mode=2,downscaleFactor=0.7'")
+                    shell("device_config put game_overlay " + pkg + " 'mode=2,downscaleFactor=0.7:mode=3,downscaleFactor=0.85'")
                     val actual = shell("device_config get game_overlay " + pkg).trim()
                     if (!actual.contains("downscaleFactor=0.7")) throw IllegalStateException("Android não confirmou a escala: " + actual)
                     val gameMode = shell("cmd game mode performance " + pkg)
