@@ -491,8 +491,8 @@ class MainActivity : Activity() {
             "EQUILIBRADO" -> listOf("anim_half")
             else -> listOf("anim_half", "background")
         }
-        if (name == "BATERIA" && selectedPackage.isBlank()) {
-            Toast.makeText(this, "Escolha um jogo para aplicar o limite em segundo plano.", Toast.LENGTH_LONG).show(); return
+        if (selectedPackage.isBlank()) {
+            Toast.makeText(this, "Escolha um jogo para aplicar o perfil por pacote.", Toast.LENGTH_LONG).show(); return
         }
         Thread {
             try {
@@ -501,6 +501,9 @@ class MainActivity : Activity() {
                     applyBlocking(opt)
                     prefs.edit().putBoolean("enabled_" + id, true).commit()
                 }
+                val gameMode = when (name) { "EXTREMO" -> "performance"; "BATERIA" -> "battery"; else -> "standard" }
+                val modeResult = shell("cmd game mode " + gameMode + " " + safePkg())
+                if (modeResult.contains("Error", true) || modeResult.contains("Unknown", true)) throw IllegalStateException(modeResult)
                 prefs.edit().putString(profilePrefKey(), name).commit()
                 runOnUiThread { Toast.makeText(this, "Perfil " + name + " aplicado.", Toast.LENGTH_LONG).show(); render() }
             } catch (e: Exception) {
