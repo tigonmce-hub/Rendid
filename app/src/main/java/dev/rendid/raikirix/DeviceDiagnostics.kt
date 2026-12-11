@@ -36,14 +36,17 @@ object DeviceDiagnostics {
         val am = activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val mem = ActivityManager.MemoryInfo()
         am.getMemoryInfo(mem)
-        val gl = activity.resources.configuration
         val glInfo = am.deviceConfigurationInfo
         val (renderer, version) = readGl()
         val hasVk = pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
-        val vkVersion = if (Build.VERSION.SDK_INT >= 24) {
-            try { pm.getSystemAvailableFeatures().firstOrNull { it.name == PackageManager.FEATURE_VULKAN_HARDWARE_VERSION }?.version?.toString() ?: "não anunciado" }
-            catch (_: Exception) { "não anunciado" }
-        } else "API anterior ao Vulkan Android"
+        val vkVersion = try {
+            val raw = pm.getSystemAvailableFeatures().firstOrNull { it.name == PackageManager.FEATURE_VULKAN_HARDWARE_VERSION }?.version ?: 0
+            if (raw > 0) {
+                val major = (raw shr 22) and 0x3ff
+                val minor = (raw shr 12) and 0x3ff
+                "$major.$minor"
+            } else "versão não anunciada"
+        } catch (_: Exception) { "versão não anunciada" }
         val display = activity.windowManager.defaultDisplay
         val hz = try { display.supportedModes.maxByOrNull { it.refreshRate }?.refreshRate?.let { "${it.toInt()} Hz" } ?: "indisponível" } catch (_: Exception) { "indisponível" }
         val thermal = try {
