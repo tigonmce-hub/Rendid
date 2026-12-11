@@ -380,6 +380,105 @@ class MainActivity : Activity() {
         }
     }
 
+
+    private fun setGameMode(mode: String) {
+        if (selectedPackage.isBlank()) { Toast.makeText(this, "Escolha um jogo instalado primeiro.", Toast.LENGTH_LONG).show(); return }
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            try {
+                val pkg = safePkg()
+                val out = shell("cmd game mode " + mode + " " + pkg)
+                if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
+                runOnUiThread { Toast.makeText(this, "Game Mode " + mode + " enviado para " + selectedLabel + ". Reinicie o jogo.", Toast.LENGTH_LONG).show() }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Game Mode: " + (e.message ?: "falha"), Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun setPaperMode(on: Boolean) {
+        if (selectedPackage.isBlank()) { Toast.makeText(this, "Escolha um jogo primeiro.", Toast.LENGTH_LONG).show(); return }
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            try {
+                val pkg = safePkg()
+                val key = "game_overlay_previous_" + pkg
+                if (on) {
+                    if (!prefs.contains(key)) {
+                        val old = shell("device_config get game_overlay " + pkg).trim()
+                        prefs.edit().putString(key, if (old == "null") "__NULL__" else old).commit()
+                    }
+                    shell("device_config put game_overlay " + pkg + " 'mode=2,downscaleFactor=0.7'")
+                    val actual = shell("device_config get game_overlay " + pkg).trim()
+                    if (!actual.contains("downscaleFactor=0.7")) throw IllegalStateException("Android não confirmou a escala: " + actual)
+                    val gameMode = shell("cmd game mode performance " + pkg)
+                    if (gameMode.contains("Error", true)) throw IllegalStateException(gameMode)
+                    prefs.edit().putBoolean("paper_" + pkg, true).commit()
+                    runOnUiThread { Toast.makeText(this, "Papelão configurado em 70% para " + selectedLabel + ". Feche e reabra o jogo. O efeito depende do suporte Game Mode da ROM.", Toast.LENGTH_LONG).show() }
+                } else {
+                    val old = prefs.getString(key, "__NULL__") ?: "__NULL__"
+                    if (old == "__NULL__") shell("device_config delete game_overlay " + pkg)
+                    else shell("device_config put game_overlay " + pkg + " '" + old.replace("'", "") + "'")
+                    shell("cmd game mode standard " + pkg)
+                    prefs.edit().remove(key).putBoolean("paper_" + pkg, false).commit()
+                    runOnUiThread { Toast.makeText(this, "Configuração de Papelão restaurada. Reinicie o jogo.", Toast.LENGTH_LONG).show() }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Papelão: " + (e.message ?: "falha"), Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun setMaxHz(on: Boolean) {
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            try {
+                val max = if (android.os.Build.VERSION.SDK_INT >= 23) windowManager.defaultDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 60f else 60f
+                if (on) {
+                    setSettings("system", mapOf("peak_refresh_rate" to max.toString(), "min_refresh_rate" to max.toString()))
+                    runOnUiThread { Toast.makeText(this, "Solicitado " + max.toInt() + " Hz. O Android/OEM ainda pode limitar a taxa real.", Toast.LENGTH_LONG).show() }
+                } else {
+                    restoreSettings("system", listOf("peak_refresh_rate", "min_refresh_rate"))
+                    runOnUiThread { Toast.makeText(this, "Taxa de atualização anterior restaurada.", Toast.LENGTH_LONG).show() }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Hz máximo: " + (e.message ?: "falha"), Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun setStretch(on: Boolean) {
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            try {
+                val key = "display_size_before_stretch"
+                if (on) {
+                    if (!prefs.contains(key)) {
+                        val current = shell("wm size").trim()
+                        val override = Regex("Override size: (\\d+x\\d+)").find(current)?.groupValues?.get(1)
+                        prefs.edit().putString(key, override ?: "__RESET__").commit()
+                    }
+                    val sizeText = shell("wm size").trim()
+                    val physical = Regex("Physical size: (\\d+)x(\\d+)").find(sizeText)
+                        ?: throw IllegalStateException("Não consegui ler a resolução física.")
+                    val height = physical.groupValues[2].toInt()
+                    val width = (height * 4f / 3f).toInt()
+                    shell("wm size " + width + "x" + height)
+                    val verify = shell("wm size")
+                    if (!verify.contains(width.toString() + "x" + height)) throw IllegalStateException("O Android não confirmou o novo tamanho: " + verify)
+                    runOnUiThread { Toast.makeText(this, "Proporção lógica 4:3 aplicada. É uma alteração global temporária; use Restaurar para voltar.", Toast.LENGTH_LONG).show() }
+                } else {
+                    val previous = prefs.getString(key, "__RESET__") ?: "__RESET__"
+                    if (previous == "__RESET__") shell("wm size reset") else shell("wm size " + previous)
+                    prefs.edit().remove(key).commit()
+                    runOnUiThread { Toast.makeText(this, "Tamanho original da tela restaurado.", Toast.LENGTH_LONG).show() }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Tela esticada: " + (e.message ?: "falha"), Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
     private fun applyProfile(name: String) {
         if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
         if (name == "PERSONALIZADO") {
