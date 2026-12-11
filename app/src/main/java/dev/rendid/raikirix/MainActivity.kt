@@ -468,23 +468,15 @@ class MainActivity : Activity() {
                 val pkg = safePkg()
                 val key = "game_overlay_previous_" + pkg
                 if (on) {
-                    if (!prefs.contains(key)) {
-                        val old = shell("device_config get game_overlay " + pkg).trim()
-                        prefs.edit().putString(key, if (old == "null") "__NULL__" else old).commit()
-                    }
-                    shell("device_config put game_overlay " + pkg + " 'mode=2,downscaleFactor=0.7:mode=3,downscaleFactor=0.85'")
-                    val actual = shell("device_config get game_overlay " + pkg).trim()
-                    if (!actual.contains("downscaleFactor=0.7")) throw IllegalStateException("Android não confirmou a escala: " + actual)
+                    applyGameDownscaleBlocking("0.7", "0.85")
                     val gameMode = shell("cmd game mode performance " + pkg)
-                    if (gameMode.contains("Error", true)) throw IllegalStateException(gameMode)
+                    if (gameMode.contains("Error", true) || gameMode.contains("Unknown", true)) throw IllegalStateException(gameMode)
                     prefs.edit().putBoolean("paper_" + pkg, true).commit()
-                    runOnUiThread { Toast.makeText(this, "Papelão configurado em 70% para " + selectedLabel + ". Feche e reabra o jogo. O efeito depende do suporte Game Mode da ROM.", Toast.LENGTH_LONG).show() }
+                    runOnUiThread { Toast.makeText(this, "Papelão configurado: 70% no modo Performance e 85% no modo Bateria. Feche e reabra o jogo. O efeito depende do suporte Game Mode da ROM.", Toast.LENGTH_LONG).show() }
                 } else {
-                    val old = prefs.getString(key, "__NULL__") ?: "__NULL__"
-                    if (old == "__NULL__") shell("device_config delete game_overlay " + pkg)
-                    else shell("device_config put game_overlay " + pkg + " '" + old.replace("'", "") + "'")
+                    restoreGameDownscaleBlocking()
                     shell("cmd game mode standard " + pkg)
-                    prefs.edit().remove(key).putBoolean("paper_" + pkg, false).commit()
+                    prefs.edit().putBoolean("paper_" + pkg, false).commit()
                     runOnUiThread { Toast.makeText(this, "Configuração de Papelão restaurada. Reinicie o jogo.", Toast.LENGTH_LONG).show() }
                 }
             } catch (e: Exception) {
