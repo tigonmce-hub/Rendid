@@ -1,189 +1,204 @@
 package dev.rendid.raikirix
 
 import android.app.Activity
-import android.os.Bundle
+import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.animation.AlphaAnimation
 import android.widget.*
 import rikka.shizuku.Shizuku
-import java.io.BufferedReader
-import java.io.InputStreamReader
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
-    private val bg = Color.rgb(7,18,33)
-    private val panel = Color.rgb(15,34,54)
-    private val cyan = Color.rgb(43,190,230)
     private val prefs by lazy { getSharedPreferences("rendid", MODE_PRIVATE) }
-    private var pkgName = ""
-    private var logText = "Shizuku ainda não verificado."
-    private val groups = linkedMapOf(
-        "GPU" to listOf("Clock Sustentado","Guarda Térmica","Bloquear Economia","Limpar Memória"),
-        "TELA E RENDERIZAÇÃO" to listOf("Hz Máximo","Sem Desfoque","Animações Leves","Interface Vulkan","Tela Inicial"),
-        "CPU" to listOf("Pausar Backup","Bloqueio de Alarmes","Pausar Compilação","Bloqueio de Despertar","Pausar Loja"),
-        "ÁUDIO" to listOf("Passos Altos","Graves Fortes","Agudos Cristalinos","Clareza de Voz","Volume Extra (+6 dB)","Limitador","Compressão","Som 3D no Fone","Graves Limpos","Volume Automático","Sem Sons do Sistema","Exclusividade de Áudio"),
-        "REDE" to listOf("Sem Teste de Conexão","TCP Turbo","Travar no Wi-Fi","Sem Troca de Rede","Internet pro Jogo","Economia Só pro Jogo","Pausar Nuvem","Bluetooth Off no Jogo","NFC Off no Jogo","DNS Rápido","DNS Sem Anúncios","Dados em Repouso no Wi-Fi","Sem Atualização Automática","Sem Wi-Fi Automático","Sem Busca em Segundo Plano"),
-        "VISUAL" to listOf("Cores Vivas","Nível de Cor","Anti-Serrilhado 4x","ANGLE Renderer","Modo HD","Cores Reais","Hz Sem Queda","Gráficos Limpos","Cores em Faixas","Bordas Serrilhadas","Menos Travadinhas"),
-        "TOQUE E CONTROLES" to listOf("Toque Rápido","Toque Duplo Rápido","Bordas Livres","Navegação Fixa","Rotação Travada","Sem Vibração","Mira DPI","Zero Animação","Velocidade do Ponteiro"),
-        "SISTEMA" to listOf("Congelar Sistema da Marca","GPS Off no Jogo","Sem Sobreposições","Sem Ok Google no Jogo","Sem Realce de Vídeo da Marca","Apps de Fundo Restritos","Jogo Offline (IA)","Sensores Só pro Jogo","Sem Freio Térmico no Jogo","Armazenamento Rápido","Limpar Cache Geral","Otimização Noturna")
+    private val bg = Color.rgb(8, 12, 24)
+    private val panel = Color.rgb(18, 25, 43)
+    private val panel2 = Color.rgb(27, 37, 61)
+    private val cyan = Color.rgb(60, 215, 235)
+    private val purple = Color.rgb(157, 112, 255)
+    private var selectedPackage = ""
+    private var selectedLabel = "Nenhum jogo selecionado"
+    private lateinit var root: LinearLayout
+
+    private val categories = linkedMapOf(
+        "GPU" to listOf("Clock Sustentado", "Guarda Térmica", "Bloquear Economia", "Limpar Memória"),
+        "TELA E RENDERIZAÇÃO" to listOf("Hz Máximo", "Sem Desfoque", "Animações Leves", "Interface Vulkan", "Papelão Extremo"),
+        "CPU" to listOf("Pausar Backup", "Bloqueio de Alarmes", "Pausar Compilação", "Bloqueio de Despertar", "Pausar Loja"),
+        "ÁUDIO" to listOf("Passos Altos", "Graves Fortes", "Agudos Cristalinos", "Clareza de Voz", "Volume Extra (+6 dB)", "Limitador", "Compressão", "Som 3D no Fone", "Graves Limpos", "Volume Automático", "Sem Sons do Sistema", "Exclusividade de Áudio"),
+        "REDE" to listOf("Sem Teste de Conexão", "TCP Turbo", "Travar no Wi-Fi", "Sem Troca de Rede", "Internet pro Jogo", "Economia Só pro Jogo", "Pausar Nuvem", "Bluetooth Off no Jogo", "NFC Off no Jogo", "DNS Rápido", "DNS Sem Anúncios", "Dados em Repouso no Wi-Fi", "Sem Atualização Automática", "Sem Wi-Fi Automático", "Sem Busca em Segundo Plano"),
+        "VISUAL" to listOf("Cores Vivas", "Nível de Cor", "Anti-Serrilhado 4x", "ANGLE Renderer", "Modo HD", "Cores Reais", "Hz Sem Queda", "Gráficos Limpos", "Cores em Faixas", "Bordas Serrilhadas", "Menos Travadinhas"),
+        "TOQUE E CONTROLES" to listOf("Toque Rápido", "Toque Duplo Rápido", "Bordas Livres", "Navegação Fixa", "Rotação Travada", "Sem Vibração", "Mira DPI", "Zero Animação", "Velocidade do Ponteiro"),
+        "SISTEMA" to listOf("Congelar Sistema da Marca", "GPS Off no Jogo", "Sem Sobreposições", "Sem Ok Google no Jogo", "Sem Realce de Vídeo da Marca", "Apps de Fundo Restritos", "Jogo Offline (IA)", "Sensores Só pro Jogo", "Sem Freio Térmico no Jogo", "Armazenamento Rápido", "Limpar Cache Geral", "Otimização Noturna")
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pkgName = prefs.getString("pkg", "") ?: ""
+        selectedPackage = prefs.getString("selected_game", "") ?: ""
+        selectedLabel = prefs.getString("selected_game_label", "Nenhum jogo selecionado") ?: "Nenhum jogo selecionado"
         window.statusBarColor = bg
         window.navigationBarColor = bg
-        Shizuku.addRequestPermissionResultListener { _, result ->
-            logText = if (result == PackageManager.PERMISSION_GRANTED) "Permissão Shizuku concedida." else "Permissão Shizuku negada."
-            render()
-        }
+        Shizuku.addRequestPermissionResultListener { _, _ -> render() }
         render()
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
-    private fun label(s: String, size: Float = 14f, color: Int = Color.WHITE) =
-        TextView(this).apply {
-            text = s
-            textSize = size
-            setTextColor(color)
-            setPadding(dp(2), dp(5), dp(2), dp(5))
-        }
+    private fun shape(color: Int, radius: Int = 18) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat()
+    }
+    private fun txt(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+        text = value; textSize = size; setTextColor(color)
+        if (bold) typeface = Typeface.DEFAULT_BOLD
+    }
     private fun card() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(14), dp(10), dp(14), dp(10))
-        setBackgroundColor(panel)
-        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(7), 0, dp(7)) }
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        background = shape(panel)
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
     }
-    private fun btn(s: String, action: () -> Unit) =
-        Button(this).apply { text = s; setOnClickListener { action() } }
-    private fun granted() = try {
+    private fun actionButton(value: String, color: Int = panel2, action: () -> Unit) = TextView(this).apply {
+        text = value; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        setPadding(dp(15), dp(13), dp(15), dp(13))
+        background = shape(color, 14); isClickable = true; isFocusable = true
+        setOnClickListener { action() }
+    }
+    private fun gap(parent: LinearLayout, h: Int = 9) { parent.addView(View(this), LinearLayout.LayoutParams(1, dp(h))) }
+    private fun shizukuReady() = try {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     } catch (_: Exception) { false }
 
     private fun render() {
-        val body = LinearLayout(this).apply {
+        root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(20))
+            setPadding(dp(18), dp(18), dp(18), dp(28))
             setBackgroundColor(bg)
         }
-        body.addView(label("RAIKIRI X", 28f, cyan))
-        body.addView(label("GAME OPTIMIZATION • PRO-INSPIRED", 11f, Color.LTGRAY))
-        val status = card()
-        status.addView(label("SHIZUKU • " + if (granted()) "AUTORIZADO" else "NÃO AUTORIZADO", 16f, cyan))
-        status.addView(label(logText, 12f, Color.LTGRAY))
-        status.addView(btn("Conectar / autorizar Shizuku") {
-            when {
-                !Shizuku.pingBinder() -> { logText = "Inicie o serviço Shizuku e tente novamente."; render() }
-                granted() -> { logText = shell("id"); render() }
-                else -> Shizuku.requestPermission(1)
-            }
-        })
-        body.addView(status)
+        val scroll = ScrollView(this)
+        scroll.addView(root)
+        setContentView(scroll)
 
-        val game = card()
-        game.addView(label("JOGO SELECIONADO", 16f, cyan))
-        val input = EditText(this).apply {
-            hint = "Pacote do jogo (ex.: com.dts.freefireth)"
-            setSingleLine(true)
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.GRAY)
-            setText(pkgName)
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        titleBox.addView(txt("RENDID", 28f, Color.WHITE, true))
+        titleBox.addView(txt("GAME SPACE  •  ANDROID", 10f, cyan, true))
+        header.addView(titleBox)
+        header.addView(txt(if (shizukuReady()) "● SHIZUKU OK" else "● SHIZUKU OFF", 11f, if (shizukuReady()) cyan else Color.YELLOW, true))
+        root.addView(header)
+        gap(root, 18)
+
+        val games = card()
+        games.addView(txt("SEU ESPAÇO DE JOGOS", 11f, cyan, true))
+        gap(games, 5)
+        games.addView(txt(selectedLabel, 19f, Color.WHITE, true))
+        games.addView(txt(if (selectedPackage.isBlank()) "Escolha um jogo instalado para criar um perfil individual." else selectedPackage, 11f, Color.LTGRAY))
+        gap(games, 12)
+        games.addView(actionButton("＋  ESCOLHER JOGO INSTALADO", purple) { chooseGame() })
+        if (selectedPackage.isNotBlank()) {
+            gap(games, 8)
+            games.addView(actionButton("▶  ABRIR JOGO") { launchSelectedGame() })
         }
-        game.addView(input)
-        game.addView(btn("Salvar jogo") {
-            pkgName = input.text.toString().trim()
-            prefs.edit().putString("pkg", pkgName).apply()
-            logText = "Jogo selecionado: $pkgName"
-            render()
-        })
-        body.addView(game)
+        root.addView(games)
 
-        val paper = card()
-        paper.addView(label("PAPELÃO EXTREMO • OPENGL ES", 18f, cyan))
-        paper.addView(label("Protótipo: altera a resolução lógica do Android. Afeta a tela inteira; não injeta OpenGL nem muda texturas internas do jogo.", 12f, Color.LTGRAY))
-        paper.addView(btn("Aplicar resolução 75% (Shizuku)") { applyPaper() })
-        paper.addView(btn("Restaurar resolução") {
-            if (granted()) { logText = shell("wm size reset"); render() }
-            else { logText = "Autorize Shizuku primeiro."; render() }
-        })
-        body.addView(paper)
-
-        val profiles = card()
-        profiles.addView(label("PERFIS", 16f, cyan))
-        listOf("Extremo", "Equilibrado", "Bateria", "Personalizado").forEach { profile ->
-            profiles.addView(btn(profile) {
-                prefs.edit().putString("profile", profile).apply()
-                logText = "Perfil selecionado: $profile"
-                render()
+        val access = card()
+        access.addView(txt("ACESSO DO SISTEMA", 12f, cyan, true))
+        gap(access, 4)
+        access.addView(txt(if (shizukuReady()) "Shizuku autorizado e pronto." else "Shizuku não conectado ou permissão não ativa.", 13f, Color.WHITE))
+        if (!shizukuReady()) {
+            gap(access, 10)
+            access.addView(actionButton("CONECTAR SHIZUKU") {
+                if (!Shizuku.pingBinder()) Toast.makeText(this, "Inicie o serviço Shizuku primeiro.", Toast.LENGTH_LONG).show()
+                else Shizuku.requestPermission(1)
             })
         }
-        body.addView(profiles)
+        root.addView(access)
 
-        groups.forEach { (name, items) ->
-            val section = card()
-            section.addView(label(name, 16f, cyan))
-            items.forEach { item ->
-                val checkbox = CheckBox(this).apply {
-                    text = item
-                    setTextColor(Color.WHITE)
-                    isChecked = prefs.getBoolean("opt_$item", false)
-                    setOnCheckedChangeListener { _, checked ->
-                        prefs.edit().putBoolean("opt_$item", checked).apply()
-                    }
-                }
-                section.addView(checkbox)
+        val profiles = card()
+        profiles.addView(txt("PERFIS DE DESEMPENHO", 12f, cyan, true))
+        gap(profiles, 10)
+        listOf("EXTREMO", "EQUILIBRADO", "BATERIA", "PERSONALIZADO").chunked(2).forEach { pair ->
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { name ->
+                val chosen = prefs.getString("profile", "EQUILIBRADO") == name
+                line.addView(actionButton(name, if (chosen) purple else panel2) {
+                    prefs.edit().putString("profile", name).apply()
+                    Toast.makeText(this, "Perfil salvo. Nenhum ajuste foi aplicado.", Toast.LENGTH_SHORT).show()
+                    render()
+                }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
             }
-            body.addView(section)
+            profiles.addView(line); gap(profiles, 7)
         }
-        val history = card()
-        history.addView(label("LOG DE AÇÕES", 16f, cyan))
-        history.addView(label(logText, 12f, Color.LTGRAY))
-        body.addView(history)
-        val scroll = ScrollView(this)
-        scroll.addView(body)
-        setContentView(scroll)
+        profiles.addView(txt("Perfis visuais salvos; ainda não aplicam otimizações ao aparelho.", 11f, Color.LTGRAY))
+        root.addView(profiles)
+
+        val paper = card()
+        paper.addView(txt("PAPELÃO EXTREMO", 17f, cyan, true))
+        gap(paper, 4)
+        paper.addView(txt("Textura em blocos estilo Minecraft, sem editar arquivos do jogo. Depende de um componente gráfico do Android e do suporte de cada jogo.", 12f, Color.LTGRAY))
+        gap(paper, 8)
+        paper.addView(txt("COMPATIBILIDADE NÃO CONFIRMADA", 11f, Color.YELLOW, true))
+        paper.addView(txt("Não altera DPI, densidade, resolução global nem usa wm size. O efeito só será ativado quando houver um método compatível comprovado.", 11f, Color.LTGRAY))
+        root.addView(paper)
+
+        categories.forEach { (category, items) ->
+            val section = card()
+            val accent = when (category) {
+                "GPU" -> cyan
+                "TELA E RENDERIZAÇÃO" -> purple
+                "ÁUDIO" -> Color.rgb(255, 180, 95)
+                "REDE" -> Color.rgb(100, 220, 160)
+                "TOQUE E CONTROLES" -> Color.rgb(255, 130, 180)
+                else -> Color.WHITE
+            }
+            val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            heading.addView(txt(category, 13f, accent, true), LinearLayout.LayoutParams(0, -2, 1f))
+            heading.addView(txt(items.size.toString().padStart(2, '0'), 11f, Color.GRAY, true))
+            section.addView(heading); gap(section, 8)
+            items.forEachIndexed { index, item ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(9), 0, dp(9))
+                }
+                val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+                info.addView(txt(item, 13f, Color.WHITE, true))
+                info.addView(txt(if (item == "Papelão Extremo") "Requer suporte gráfico do sistema" else "Aguardando implementação real e teste", 10f, Color.GRAY))
+                row.addView(info)
+                row.addView(txt("BLOQUEADO", 9f, Color.GRAY, true))
+                section.addView(row)
+                if (index < items.lastIndex) section.addView(View(this).apply { setBackgroundColor(Color.rgb(42, 51, 70)) }, LinearLayout.LayoutParams(-1, dp(1)))
+            }
+            section.startAnimation(AlphaAnimation(0.7f, 1f).apply { duration = 220 })
+            root.addView(section)
+        }
+        root.addView(txt("RENDID  •  SEM ALTERAÇÕES DE DPI OU RESOLUÇÃO", 10f, Color.GRAY, true).apply { gravity = Gravity.CENTER })
     }
 
-    // Shizuku 13.1.x tornou Shizuku.newProcess privado. A chamada refletiva mantém
-    // compatibilidade com a API 13.1.5 enquanto a migração para UserService é feita.
-    private fun shell(command: String): String {
-        if (!granted()) return "Shizuku não está autorizado."
-        return try {
-            val method = Shizuku::class.java.getDeclaredMethod(
-                "newProcess",
-                Array<String>::class.java,
-                Array<String>::class.java,
-                String::class.java
-            )
-            method.isAccessible = true
-            val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
-            val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
-            val error = BufferedReader(InputStreamReader(process.errorStream)).use { it.readText() }
-            val exitCode = process.waitFor()
-            process.destroy()
-            "exit=$exitCode\\n$output\\n$error".trim()
-        } catch (e: Exception) {
-            "Falha ao executar comando Shizuku: ${e.cause?.message ?: e.message}"
+    private fun chooseGame() {
+        val pm = packageManager
+        val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+            .filter { pm.getLaunchIntentForPackage(it.packageName) != null && it.packageName != packageName }
+            .sortedBy { pm.getApplicationLabel(it).toString().lowercase() }
+        if (apps.isEmpty()) {
+            Toast.makeText(this, "Nenhum jogo/aplicativo iniciável encontrado.", Toast.LENGTH_LONG).show()
+            return
         }
+        val names = apps.map { pm.getApplicationLabel(it).toString() }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("Escolher jogo instalado").setItems(names) { _, index ->
+            val app = apps[index]
+            selectedPackage = app.packageName
+            selectedLabel = pm.getApplicationLabel(app).toString()
+            prefs.edit().putString("selected_game", selectedPackage).putString("selected_game_label", selectedLabel).apply()
+            render()
+        }.setNegativeButton("Cancelar", null).show()
     }
 
-    private fun applyPaper() {
-        if (!granted()) {
-            logText = "Autorize Shizuku primeiro."
-            render()
-            return
-        }
-        val current = shell("wm size")
-        val match = Regex("(\\d+)x(\\d+)").find(current)
-        if (match == null) {
-            logText = "Não identifiquei a resolução atual: $current"
-            render()
-            return
-        }
-        val width = (match.groupValues[1].toInt() * 0.75).roundToInt()
-        val height = (match.groupValues[2].toInt() * 0.75).roundToInt()
-        prefs.edit().putString("original_size", match.value).apply()
-        logText = shell("wm size ${width}x${height}")
-        render()
+    private fun launchSelectedGame() {
+        val intent = packageManager.getLaunchIntentForPackage(selectedPackage)
+        if (intent == null) Toast.makeText(this, "Não foi possível abrir esse jogo.", Toast.LENGTH_LONG).show()
+        else startActivity(intent)
     }
 }
