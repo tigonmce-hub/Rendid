@@ -1,16 +1,18 @@
-# RAIKIRI X
+# Rendid
 
-Android Kotlin project inspired by the Raikiri PRO 1.4 feature categories shown in the user's screenshots.
+Existing Android project, kept in the same repository and package.
 
-## Initial implementation
-- Native Android app and Shizuku permission integration.
-- Manual selected-game package field.
-- Experimental 75% Android logical display-size override and reset.
-- PRO-inspired catalog with persistent preference toggles.
-- GitHub Actions debug APK workflow.
+## Current safety baseline
+- App display name: Rendid.
+- Games are selected from installed launchable apps; no manual package field.
+- Removed the old 75% `wm size` action. The app must not change DPI, display density, or global resolution.
+- "Papelão Extremo" means a block/pixel texture effect. It is not a DPI or display-scaling feature.
+- Texture effects depend on OEM graphics components and per-game support. Unsupported devices must show unavailable rather than a fake switch.
+- Catalog controls are visibly marked as not implemented until each has a real, tested action. They do not claim to optimize the device.
+- Shizuku permission is requested only when not already granted.
 
-## Technical limits
-The PAPELÃO prototype uses Android `wm size`, which changes the logical display for the whole device while active. It does not change internal game textures/shaders or inject OpenGL into apps. Per-game automatic detection/restoration is not yet implemented. Shizuku does not grant universal control over GPU clocks, thermal governors, game internals, or OpenGL drivers. Catalog switches are preferences only until a supported action is implemented and tested; they are not represented as completed optimizations.
+## Graphics limitations
+Android restricts loading external GLES layers into third-party release apps. Shizuku does not universally bypass those restrictions.
 
 ## Build
-Run `gradle assembleDebug` with JDK 17 and Android SDK installed.
+JDK 17, Android SDK 35, Gradle 8.9: `gradle assembleDebug`.
