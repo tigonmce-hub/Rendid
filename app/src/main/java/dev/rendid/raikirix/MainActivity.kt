@@ -13,6 +13,8 @@ import android.view.animation.AlphaAnimation
 import android.widget.*
 import rikka.shizuku.Shizuku
 import kotlin.math.roundToInt
+import java.io.BufferedReader
+import java.io.InputStreamReader
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("rendid", MODE_PRIVATE) }
@@ -140,8 +142,12 @@ class MainActivity : Activity() {
         gap(paper, 4)
         paper.addView(txt("Textura em blocos estilo Minecraft, sem editar arquivos do jogo. Depende de um componente gráfico do Android e do suporte de cada jogo.", 12f, Color.LTGRAY))
         gap(paper, 8)
-        paper.addView(txt("COMPATIBILIDADE NÃO CONFIRMADA", 11f, Color.YELLOW, true))
-        paper.addView(txt("Não altera DPI, densidade, resolução global nem usa wm size. O efeito só será ativado quando houver um método compatível comprovado.", 11f, Color.LTGRAY))
+        paper.addView(txt("RENDERIZADOR OPENGL ES: ANGLE", 11f, Color.YELLOW, true))
+        paper.addView(txt("Seleciona ANGLE somente para o jogo escolhido pelas configurações oficiais do Android. Não altera DPI, resolução nem arquivos do jogo. O resultado depende do suporte do sistema, da GPU e do próprio jogo.", 11f, Color.LTGRAY))
+        gap(paper, 10)
+        paper.addView(actionButton("ATIVAR ANGLE NESTE JOGO", purple) { setAngleForSelectedGame(true) })
+        gap(paper, 7)
+        paper.addView(actionButton("RESTAURAR DRIVER PADRÃO") { setAngleForSelectedGame(false) })
         root.addView(paper)
 
         categories.forEach { (category, items) ->
@@ -165,9 +171,10 @@ class MainActivity : Activity() {
                 }
                 val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
                 info.addView(txt(item, 13f, Color.WHITE, true))
-                info.addView(txt(if (item == "Papelão Extremo") "Requer suporte gráfico do sistema" else "Aguardando implementação real e teste", 10f, Color.GRAY))
+                val isAngle = item == "ANGLE Renderer" || item == "Papelão Extremo"
+                info.addView(txt(if (isAngle) "Selecionável por jogo via Shizuku" else "Aguardando implementação real e teste", 10f, Color.GRAY))
                 row.addView(info)
-                row.addView(txt("BLOQUEADO", 9f, Color.GRAY, true))
+                row.addView(txt(if (isAngle) "ANGLE" else "BLOQUEADO", 9f, if (isAngle) cyan else Color.GRAY, true))
                 section.addView(row)
                 if (index < items.lastIndex) section.addView(View(this).apply { setBackgroundColor(Color.rgb(42, 51, 70)) }, LinearLayout.LayoutParams(-1, dp(1)))
             }
@@ -175,6 +182,71 @@ class MainActivity : Activity() {
             root.addView(section)
         }
         root.addView(txt("RENDID  •  SEM ALTERAÇÕES DE DPI OU RESOLUÇÃO", 10f, Color.GRAY, true).apply { gravity = Gravity.CENTER })
+    }
+
+
+    private fun setAngleForSelectedGame(enable: Boolean) {
+        if (selectedPackage.isBlank()) {
+            Toast.makeText(this, "Escolha um jogo primeiro.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!shizukuReady()) {
+            Toast.makeText(this, "Conecte e autorize o Shizuku primeiro.", Toast.LENGTH_LONG).show()
+            return
+        }
+        Thread {
+            try {
+                val pkg = selectedPackage
+                require(pkg.matches(Regex("[A-Za-z0-9_.]+"))) { "Pacote inválido" }
+                val oldPkgs = shell("settings get global angle_gl_driver_selection_pkgs").trim().takeUnless { it == "null" }.orEmpty()
+                val oldValues = shell("settings get global angle_gl_driver_selection_values").trim().takeUnless { it == "null" }.orEmpty()
+                val packageList = oldPkgs.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                val valueList = oldValues.split(',').map { it.trim() }
+                val mapping = linkedMapOf<String, String>()
+                packageList.forEachIndexed { index, name ->
+                    if (name.matches(Regex("[A-Za-z0-9_.]+"))) {
+                        mapping[name] = valueList.getOrNull(index)?.takeIf { it in listOf("angle", "native", "default") } ?: "default"
+                    }
+                }
+                if (enable) mapping[pkg] = "angle" else mapping.remove(pkg)
+                if (mapping.isEmpty()) {
+                    shell("settings delete global angle_gl_driver_selection_pkgs")
+                    shell("settings delete global angle_gl_driver_selection_values")
+                } else {
+                    val pkgs = mapping.keys.joinToString(",")
+                    val values = mapping.values.joinToString(",")
+                    shell("settings put global angle_gl_driver_selection_pkgs '$pkgs'")
+                    shell("settings put global angle_gl_driver_selection_values '$values'")
+                }
+                val checkPkgs = shell("settings get global angle_gl_driver_selection_pkgs").trim()
+                val checkValues = shell("settings get global angle_gl_driver_selection_values").trim()
+                val verified = if (enable) {
+                    val p = checkPkgs.split(',')
+                    val v = checkValues.split(',')
+                    val i = p.indexOf(pkg)
+                    i >= 0 && v.getOrNull(i) == "angle"
+                } else pkg !in checkPkgs.split(',')
+                runOnUiThread {
+                    val message = if (!verified) "Android não confirmou ANGLE. O aparelho pode não oferecer suporte."
+                    else if (enable) "ANGLE selecionado para $selectedLabel. Feche e abra o jogo para testar."
+                    else "Seleção ANGLE removida; regra padrão restaurada."
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Falha ao configurar ANGLE: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun shell(command: String): String {
+        val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
+        val error = BufferedReader(InputStreamReader(process.errorStream)).use { it.readText() }
+        val code = process.waitFor()
+        if (code != 0) throw IllegalStateException(error.ifBlank { "Comando terminou com código $code" })
+        return output
     }
 
     private fun chooseGame() {
