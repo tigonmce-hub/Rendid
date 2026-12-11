@@ -146,23 +146,25 @@ class MainActivity : Activity() {
 
     // Shizuku 13.1.x tornou Shizuku.newProcess privado. A chamada refletiva mantém
     // compatibilidade com a API 13.1.5 enquanto a migração para UserService é feita.
-    private fun shell(command: String): String = try {
+    private fun shell(command: String): String {
         if (!granted()) return "Shizuku não está autorizado."
-        val method = Shizuku::class.java.getDeclaredMethod(
-            "newProcess",
-            Array<String>::class.java,
-            Array<String>::class.java,
-            String::class.java
-        )
-        method.isAccessible = true
-        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
-        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
-        val error = BufferedReader(InputStreamReader(process.errorStream)).use { it.readText() }
-        val exitCode = process.waitFor()
-        process.destroy()
-        "exit=$exitCode\n$output\n$error".trim()
-    } catch (e: Exception) {
-        "Falha ao executar comando Shizuku: ${e.cause?.message ?: e.message}"
+        return try {
+            val method = Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java
+            )
+            method.isAccessible = true
+            val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+            val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
+            val error = BufferedReader(InputStreamReader(process.errorStream)).use { it.readText() }
+            val exitCode = process.waitFor()
+            process.destroy()
+            "exit=$exitCode\\n$output\\n$error".trim()
+        } catch (e: Exception) {
+            "Falha ao executar comando Shizuku: ${e.cause?.message ?: e.message}"
+        }
     }
 
     private fun applyPaper() {
