@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "dev.rendid.raikirix"
     compileSdk = 35
+    buildFeatures { aidl = true }
     defaultConfig {
         applicationId = "dev.rendid.raikirix"
         minSdk = 24
