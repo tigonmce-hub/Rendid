@@ -246,7 +246,8 @@ class MainActivity : Activity() {
     private fun shell(command: String): String {
         val args = Shizuku.UserServiceArgs(ComponentName(this, AngleUserService::class.java))
             .tag("rendid-angle-service")
-            .version(1)
+            .processNameSuffix("rendid_angle")
+            .version(2)
             .daemon(false)
         val latch = CountDownLatch(1)
         var remote: IAngleService? = null
