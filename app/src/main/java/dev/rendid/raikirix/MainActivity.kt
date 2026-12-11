@@ -2,21 +2,20 @@ package dev.rendid.raikirix
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.pm.PackageManager
 import android.content.ComponentName
 import android.content.ServiceConnection
-import android.os.IBinder
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.IBinder
 import android.view.Gravity
 import android.view.View
-import android.view.animation.AlphaAnimation
 import android.widget.*
 import rikka.shizuku.Shizuku
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 class MainActivity : Activity() {
@@ -28,17 +27,19 @@ class MainActivity : Activity() {
     private val purple = Color.rgb(157, 112, 255)
     private var selectedPackage = ""
     private var selectedLabel = "Nenhum jogo selecionado"
-    private lateinit var root: LinearLayout
 
-    private val categories = linkedMapOf(
-        "GPU" to listOf("Clock Sustentado", "Guarda Térmica", "Bloquear Economia", "Limpar Memória"),
-        "TELA E RENDERIZAÇÃO" to listOf("Hz Máximo", "Sem Desfoque", "Animações Leves", "Interface Vulkan", "Papelão Extremo"),
-        "CPU" to listOf("Pausar Backup", "Bloqueio de Alarmes", "Pausar Compilação", "Bloqueio de Despertar", "Pausar Loja"),
-        "ÁUDIO" to listOf("Passos Altos", "Graves Fortes", "Agudos Cristalinos", "Clareza de Voz", "Volume Extra (+6 dB)", "Limitador", "Compressão", "Som 3D no Fone", "Graves Limpos", "Volume Automático", "Sem Sons do Sistema", "Exclusividade de Áudio"),
-        "REDE" to listOf("Sem Teste de Conexão", "TCP Turbo", "Travar no Wi-Fi", "Sem Troca de Rede", "Internet pro Jogo", "Economia Só pro Jogo", "Pausar Nuvem", "Bluetooth Off no Jogo", "NFC Off no Jogo", "DNS Rápido", "DNS Sem Anúncios", "Dados em Repouso no Wi-Fi", "Sem Atualização Automática", "Sem Wi-Fi Automático", "Sem Busca em Segundo Plano"),
-        "VISUAL" to listOf("Cores Vivas", "Nível de Cor", "Anti-Serrilhado 4x", "ANGLE Renderer", "Modo HD", "Cores Reais", "Hz Sem Queda", "Gráficos Limpos", "Cores em Faixas", "Bordas Serrilhadas", "Menos Travadinhas"),
-        "TOQUE E CONTROLES" to listOf("Toque Rápido", "Toque Duplo Rápido", "Bordas Livres", "Navegação Fixa", "Rotação Travada", "Sem Vibração", "Mira DPI", "Zero Animação", "Velocidade do Ponteiro"),
-        "SISTEMA" to listOf("Congelar Sistema da Marca", "GPS Off no Jogo", "Sem Sobreposições", "Sem Ok Google no Jogo", "Sem Realce de Vídeo da Marca", "Apps de Fundo Restritos", "Jogo Offline (IA)", "Sensores Só pro Jogo", "Sem Freio Térmico no Jogo", "Armazenamento Rápido", "Limpar Cache Geral", "Otimização Noturna")
+    private data class Opt(val id: String, val name: String, val detail: String, val perGame: Boolean = false)
+    private val opts = listOf(
+        Opt("anim_half", "Animações Leves", "Define as três escalas de animação do Android em 0,5x."),
+        Opt("anim_zero", "Zero Animação", "Desativa as três escalas de animação do Android."),
+        Opt("blur", "Sem Desfoque", "Ativa a preferência Android para desabilitar blur, se a ROM respeitar a chave."),
+        Opt("haptic", "Sem Vibração", "Desativa o feedback tátil do sistema."),
+        Opt("sounds", "Sem Sons do Sistema", "Desativa os sons de toque e interface."),
+        Opt("rotation", "Rotação Travada", "Desliga a rotação automática mantendo a orientação atual."),
+        Opt("dns", "DNS Rápido", "Configura DNS privado global Cloudflare: one.one.one.one."),
+        Opt("dns_family", "DNS Sem Anúncios", "Configura DNS privado global Cloudflare Family."),
+        Opt("gps", "GPS Off no Jogo", "Bloqueia localização aproximada e precisa somente para o jogo escolhido.", true),
+        Opt("background", "Apps de Fundo Restritos", "Restringe execução em segundo plano somente para o pacote escolhido.", true)
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,220 +53,324 @@ class MainActivity : Activity() {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
-    private fun shape(color: Int, radius: Int = 18) = GradientDrawable().apply {
-        setColor(color); cornerRadius = dp(radius).toFloat()
-    }
-    private fun txt(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
-        text = value; textSize = size; setTextColor(color)
-        if (bold) typeface = Typeface.DEFAULT_BOLD
+    private fun shape(c: Int, r: Int = 18) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
+    private fun text(s: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
+        text = s; textSize = size; setTextColor(color); if (bold) typeface = Typeface.DEFAULT_BOLD
     }
     private fun card() = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        background = shape(panel)
+        orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14)); background = shape(panel)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
     }
-    private fun actionButton(value: String, color: Int = panel2, action: () -> Unit) = TextView(this).apply {
-        text = value; textSize = 14f; typeface = Typeface.DEFAULT_BOLD
-        setTextColor(Color.WHITE); gravity = Gravity.CENTER
-        setPadding(dp(15), dp(13), dp(15), dp(13))
-        background = shape(color, 14); isClickable = true; isFocusable = true
+    private fun button(s: String, color: Int = panel2, action: () -> Unit) = TextView(this).apply {
+        text = s; textSize = 14f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        setPadding(dp(14), dp(13), dp(14), dp(13)); background = shape(color, 14); isClickable = true
         setOnClickListener { action() }
     }
-    private fun gap(parent: LinearLayout, h: Int = 9) { parent.addView(View(this), LinearLayout.LayoutParams(1, dp(h))) }
-    private fun shizukuReady() = try {
-        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-    } catch (_: Exception) { false }
+    private fun gap(v: LinearLayout, h: Int = 9) { v.addView(View(this), LinearLayout.LayoutParams(1, dp(h))) }
+    private fun ready() = try { Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (_: Exception) { false }
 
     private fun render() {
-        root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(28))
-            setBackgroundColor(bg)
-        }
-        val scroll = ScrollView(this)
-        scroll.addView(root)
-        setContentView(scroll)
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(28)); setBackgroundColor(bg) }
+        val scroll = ScrollView(this); scroll.addView(root); setContentView(scroll)
+        root.addView(text("RENDID", 28f, Color.WHITE, true))
+        root.addView(text("GAME SPACE • SHIZUKU • SEM ROOT", 10f, cyan, true))
+        gap(root, 16)
 
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val titleBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        titleBox.addView(txt("RENDID", 28f, Color.WHITE, true))
-        titleBox.addView(txt("GAME SPACE  •  ANDROID", 10f, cyan, true))
-        header.addView(titleBox)
-        header.addView(txt(if (shizukuReady()) "● SHIZUKU OK" else "● SHIZUKU OFF", 11f, if (shizukuReady()) cyan else Color.YELLOW, true))
-        root.addView(header)
-        gap(root, 18)
-
-        val games = card()
-        games.addView(txt("SEU ESPAÇO DE JOGOS", 11f, cyan, true))
-        gap(games, 5)
-        games.addView(txt(selectedLabel, 19f, Color.WHITE, true))
-        games.addView(txt(if (selectedPackage.isBlank()) "Escolha um jogo instalado para criar um perfil individual." else selectedPackage, 11f, Color.LTGRAY))
-        gap(games, 12)
-        games.addView(actionButton("＋  ESCOLHER JOGO INSTALADO", purple) { chooseGame() })
-        if (selectedPackage.isNotBlank()) {
-            gap(games, 8)
-            games.addView(actionButton("▶  ABRIR JOGO") { launchSelectedGame() })
-        }
-        root.addView(games)
+        val game = card()
+        game.addView(text("JOGO SELECIONADO", 11f, cyan, true))
+        game.addView(text(selectedLabel, 19f, Color.WHITE, true))
+        game.addView(text(selectedPackage, 11f, Color.LTGRAY))
+        gap(game, 10)
+        game.addView(button("ESCOLHER JOGO INSTALADO", purple) { chooseGame() })
+        if (selectedPackage.isNotBlank()) { gap(game, 7); game.addView(button("ABRIR JOGO") { launchSelected() }) }
+        root.addView(game)
 
         val access = card()
-        access.addView(txt("ACESSO DO SISTEMA", 12f, cyan, true))
-        gap(access, 4)
-        access.addView(txt(if (shizukuReady()) "Shizuku autorizado e pronto." else "Shizuku não conectado ou permissão não ativa.", 13f, Color.WHITE))
-        if (!shizukuReady()) {
-            gap(access, 10)
-            access.addView(actionButton("CONECTAR SHIZUKU") {
-                if (!Shizuku.pingBinder()) Toast.makeText(this, "Inicie o serviço Shizuku primeiro.", Toast.LENGTH_LONG).show()
-                else Shizuku.requestPermission(1)
-            })
-        }
+        access.addView(text(if (ready()) "SHIZUKU AUTORIZADO" else "SHIZUKU NÃO CONECTADO", 13f, if (ready()) cyan else Color.YELLOW, true))
+        access.addView(text("O Rendid usa o serviço shell do Shizuku. Não pede root, não altera DPI, resolução nem arquivos do jogo.", 11f, Color.LTGRAY))
+        if (!ready()) { gap(access); access.addView(button("CONECTAR SHIZUKU") {
+            if (Shizuku.pingBinder()) Shizuku.requestPermission(1) else Toast.makeText(this, "Inicie o Shizuku primeiro.", Toast.LENGTH_LONG).show()
+        }) }
         root.addView(access)
 
-        val profiles = card()
-        profiles.addView(txt("PERFIS DE DESEMPENHO", 12f, cyan, true))
-        gap(profiles, 10)
+        val profile = card()
+        profile.addView(text("PERFIS", 12f, cyan, true))
+        profile.addView(text("Aplicam configurações reais descritas abaixo.", 11f, Color.LTGRAY))
         listOf("EXTREMO", "EQUILIBRADO", "BATERIA", "PERSONALIZADO").chunked(2).forEach { pair ->
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             pair.forEach { name ->
-                val chosen = prefs.getString("profile", "EQUILIBRADO") == name
-                line.addView(actionButton(name, if (chosen) purple else panel2) {
-                    prefs.edit().putString("profile", name).apply()
-                    Toast.makeText(this, "Perfil salvo. Nenhum ajuste foi aplicado.", Toast.LENGTH_SHORT).show()
-                    render()
-                }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+                line.addView(button(name, if (prefs.getString("profile", "EQUILIBRADO") == name) purple else panel2) { applyProfile(name) },
+                    LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(2)) })
             }
-            profiles.addView(line); gap(profiles, 7)
+            profile.addView(line)
         }
-        profiles.addView(txt("Perfis visuais salvos; ainda não aplicam otimizações ao aparelho.", 11f, Color.LTGRAY))
-        root.addView(profiles)
+        root.addView(profile)
 
-        val paper = card()
-        paper.addView(txt("PAPELÃO EXTREMO", 17f, cyan, true))
-        gap(paper, 4)
-        paper.addView(txt("Textura em blocos estilo Minecraft, sem editar arquivos do jogo. Depende de um componente gráfico do Android e do suporte de cada jogo.", 12f, Color.LTGRAY))
-        gap(paper, 8)
-        paper.addView(txt("RENDERIZADOR OPENGL ES: ANGLE", 11f, Color.YELLOW, true))
-        paper.addView(txt("Seleciona ANGLE somente para o jogo escolhido pelas configurações oficiais do Android. Não altera DPI, resolução nem arquivos do jogo. O resultado depende do suporte do sistema, da GPU e do próprio jogo.", 11f, Color.LTGRAY))
-        gap(paper, 10)
-        paper.addView(actionButton("ATIVAR ANGLE NESTE JOGO", purple) { setAngleForSelectedGame(true) })
-        gap(paper, 7)
-        paper.addView(actionButton("RESTAURAR DRIVER PADRÃO") { setAngleForSelectedGame(false) })
-        root.addView(paper)
+        val settings = card()
+        settings.addView(text("OPÇÕES FUNCIONAIS", 13f, cyan, true))
+        settings.addView(text("Cada controle executa a alteração, lê o retorno do Android e guarda o valor anterior para restauração.", 11f, Color.LTGRAY))
+        gap(settings, 6)
+        opts.forEach { opt -> addToggle(settings, opt) }
+        root.addView(settings)
 
-        categories.forEach { (category, items) ->
-            val section = card()
-            val accent = when (category) {
-                "GPU" -> cyan
-                "TELA E RENDERIZAÇÃO" -> purple
-                "ÁUDIO" -> Color.rgb(255, 180, 95)
-                "REDE" -> Color.rgb(100, 220, 160)
-                "TOQUE E CONTROLES" -> Color.rgb(255, 130, 180)
-                else -> Color.WHITE
-            }
-            val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            heading.addView(txt(category, 13f, accent, true), LinearLayout.LayoutParams(0, -2, 1f))
-            heading.addView(txt(items.size.toString().padStart(2, '0'), 11f, Color.GRAY, true))
-            section.addView(heading); gap(section, 8)
-            items.forEachIndexed { index, item ->
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    setPadding(0, dp(9), 0, dp(9))
-                }
-                val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-                info.addView(txt(item, 13f, Color.WHITE, true))
-                val isAngle = item == "ANGLE Renderer" || item == "Papelão Extremo"
-                info.addView(txt(if (isAngle) "Selecionável por jogo via Shizuku" else "Aguardando implementação real e teste", 10f, Color.GRAY))
-                row.addView(info)
-                row.addView(txt(if (isAngle) "ANGLE" else "BLOQUEADO", 9f, if (isAngle) cyan else Color.GRAY, true))
-                section.addView(row)
-                if (index < items.lastIndex) section.addView(View(this).apply { setBackgroundColor(Color.rgb(42, 51, 70)) }, LinearLayout.LayoutParams(-1, dp(1)))
-            }
-            section.startAnimation(AlphaAnimation(0.7f, 1f).apply { duration = 220 })
-            root.addView(section)
-        }
-        root.addView(txt("RENDID  •  SEM ALTERAÇÕES DE DPI OU RESOLUÇÃO", 10f, Color.GRAY, true).apply { gravity = Gravity.CENTER })
+        val angle = card()
+        angle.addView(text("PAPELÃO EXTREMO • ANGLE", 16f, cyan, true))
+        angle.addView(text("Seleciona ANGLE por pacote nas configurações do Android. Não cria sozinho textura pixelada; o efeito depende do driver e do jogo.", 11f, Color.LTGRAY))
+        gap(angle, 8)
+        angle.addView(button(if (prefs.getBoolean("angle_" + selectedPackage, false)) "RESTAURAR DRIVER ANTERIOR" else "ATIVAR ANGLE NESTE JOGO", purple) {
+            setAngle(!prefs.getBoolean("angle_" + selectedPackage, false))
+        })
+        root.addView(angle)
+
+        val info = card()
+        info.addView(text("RECURSOS QUE NÃO VOU FINGIR QUE FUNCIONAM", 12f, cyan, true))
+        info.addView(text("Clock de GPU/CPU, overclock, desbloqueio térmico, MSAA forçado, conversão OpenGL→Vulkan, equalizador dentro do jogo, FPS/Hz forçado e ajustes proprietários exigem suporte específico do kernel, ROM, GPU ou jogo. Não existe comando universal Shizuku para isso. Esses itens permanecem indisponíveis até haver implementação compatível e teste.", 11f, Color.LTGRAY))
+        gap(info, 8)
+        info.addView(button("RESTAURAR TODAS AS OPÇÕES", Color.rgb(110, 45, 55)) { confirmRestore() })
+        root.addView(info)
     }
 
-
-    private fun setAngleForSelectedGame(enable: Boolean) {
-        if (selectedPackage.isBlank()) {
-            Toast.makeText(this, "Escolha um jogo primeiro.", Toast.LENGTH_LONG).show()
-            return
+    private fun addToggle(parent: LinearLayout, opt: Opt) {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
+        val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        info.addView(text(opt.name, 13f, Color.WHITE, true))
+        info.addView(text((if (opt.perGame) "Por jogo • " else "Sistema • ") + opt.detail, 10f, Color.LTGRAY))
+        row.addView(info)
+        val sw = Switch(this)
+        sw.isChecked = prefs.getBoolean("enabled_" + opt.id, false)
+        sw.isEnabled = ready() && (!opt.perGame || selectedPackage.isNotBlank())
+        sw.setOnCheckedChangeListener { _, checked ->
+            sw.isEnabled = false
+            execute(opt, checked) { ok, msg ->
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                if (!ok) sw.isChecked = !checked
+                render()
+            }
         }
-        if (!shizukuReady()) {
-            Toast.makeText(this, "Conecte e autorize o Shizuku primeiro.", Toast.LENGTH_LONG).show()
-            return
+        row.addView(sw)
+        parent.addView(row)
+        parent.addView(View(this).apply { setBackgroundColor(Color.rgb(42, 51, 70)) }, LinearLayout.LayoutParams(-1, dp(1)))
+    }
+
+    private fun execute(opt: Opt, on: Boolean, done: (Boolean, String) -> Unit) {
+        if (!ready()) { done(false, "Shizuku não autorizado."); return }
+        if (opt.perGame && selectedPackage.isBlank()) { done(false, "Escolha um jogo."); return }
+        Thread {
+            try {
+                when (opt.id) {
+                    "anim_half" -> {
+                        if (on) {
+                            restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale"), keep = true)
+                            setSettings("global", mapOf("animator_duration_scale" to "0.5", "transition_animation_scale" to "0.5", "window_animation_scale" to "0.5"))
+                            prefs.edit().putBoolean("enabled_anim_zero", false).apply()
+                        } else restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale"))
+                    }
+                    "anim_zero" -> {
+                        if (on) {
+                            setSettings("global", mapOf("animator_duration_scale" to "0", "transition_animation_scale" to "0", "window_animation_scale" to "0"))
+                            prefs.edit().putBoolean("enabled_anim_half", false).apply()
+                        } else restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale"))
+                    }
+                    "blur" -> if (on) setSettings("global", mapOf("disable_window_blurs" to "1")) else restoreSettings("global", listOf("disable_window_blurs"))
+                    "haptic" -> if (on) setSettings("system", mapOf("haptic_feedback_enabled" to "0")) else restoreSettings("system", listOf("haptic_feedback_enabled"))
+                    "sounds" -> if (on) setSettings("system", mapOf("sound_effects_enabled" to "0")) else restoreSettings("system", listOf("sound_effects_enabled"))
+                    "rotation" -> if (on) setSettings("system", mapOf("accelerometer_rotation" to "0")) else restoreSettings("system", listOf("accelerometer_rotation"))
+                    "dns" -> {
+                        if (on) {
+                            setSettings("global", mapOf("private_dns_mode" to "hostname", "private_dns_specifier" to "one.one.one.one"))
+                            prefs.edit().putBoolean("enabled_dns_family", false).apply()
+                        } else restoreSettings("global", listOf("private_dns_mode", "private_dns_specifier"))
+                    }
+                    "dns_family" -> {
+                        if (on) {
+                            setSettings("global", mapOf("private_dns_mode" to "hostname", "private_dns_specifier" to "family.cloudflare-dns.com"))
+                            prefs.edit().putBoolean("enabled_dns", false).apply()
+                        } else restoreSettings("global", listOf("private_dns_mode", "private_dns_specifier"))
+                    }
+                    "gps" -> if (on) setOps(listOf("FINE_LOCATION", "COARSE_LOCATION"), "ignore") else restoreOps(listOf("FINE_LOCATION", "COARSE_LOCATION"))
+                    "background" -> if (on) setOps(listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"), "ignore") else restoreOps(listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"))
+                }
+                prefs.edit().putBoolean("enabled_" + opt.id, on).commit()
+                runOnUiThread { done(true, opt.name + if (on) ": ativado e verificado." else ": valor anterior restaurado.") }
+            } catch (e: Exception) {
+                runOnUiThread { done(false, opt.name + ": erro — " + (e.message ?: "falha desconhecida")) }
+            }
+        }.start()
+    }
+
+    private fun setSettings(ns: String, values: Map<String, String>) {
+        values.forEach { (key, value) ->
+            val sk = "snapshot_" + ns + "_" + key
+            if (!prefs.contains(sk)) {
+                val old = shell("settings get " + ns + " " + key).trim()
+                prefs.edit().putString(sk, if (old == "null") "__NULL__" else old).commit()
+            }
+            shell("settings put " + ns + " " + key + " '" + value.replace("'", "") + "'")
+            val actual = shell("settings get " + ns + " " + key).trim()
+            if (actual != value) throw IllegalStateException(key + " não confirmou; retorno: " + actual)
+        }
+    }
+
+    private fun restoreSettings(ns: String, keys: List<String>, keep: Boolean = false) {
+        keys.forEach { key ->
+            val sk = "snapshot_" + ns + "_" + key
+            if (prefs.contains(sk)) {
+                val old = prefs.getString(sk, "__NULL__") ?: "__NULL__"
+                if (old == "__NULL__") shell("settings delete " + ns + " " + key)
+                else shell("settings put " + ns + " " + key + " '" + old.replace("'", "") + "'")
+                if (!keep) prefs.edit().remove(sk).commit()
+            }
+        }
+    }
+
+    private fun safePkg(): String {
+        require(selectedPackage.matches(Regex("[A-Za-z0-9_.]+"))) { "Pacote inválido." }
+        return selectedPackage
+    }
+
+    private fun setOps(ops: List<String>, mode: String) {
+        val pkg = safePkg()
+        ops.forEach { op ->
+            val sk = "snapshot_op_" + pkg + "_" + op
+            if (!prefs.contains(sk)) {
+                val out = shell("cmd appops get " + pkg + " " + op)
+                val match = Regex("(?i)" + op + ":\\s*(allow|ignore|deny|default|foreground|errored)").find(out)
+                prefs.edit().putString(sk, match?.groupValues?.get(1)?.lowercase() ?: "default").commit()
+            }
+            shell("cmd appops set " + pkg + " " + op + " " + mode)
+            val check = shell("cmd appops get " + pkg + " " + op)
+            if (!check.contains(op + ": " + mode, true)) throw IllegalStateException("Android não confirmou AppOp " + op + ": " + check.trim())
+        }
+    }
+
+    private fun restoreOps(ops: List<String>) {
+        val pkg = safePkg()
+        ops.forEach { op ->
+            val sk = "snapshot_op_" + pkg + "_" + op
+            if (prefs.contains(sk)) {
+                val mode = prefs.getString(sk, "default") ?: "default"
+                shell("cmd appops set " + pkg + " " + op + " " + mode)
+                prefs.edit().remove(sk).commit()
+            }
+        }
+    }
+
+    private fun applyProfile(name: String) {
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        if (name == "PERSONALIZADO") {
+            prefs.edit().putString("profile", name).apply()
+            Toast.makeText(this, "Personalizado: configure os controles individualmente.", Toast.LENGTH_LONG).show()
+            render(); return
+        }
+        val selected = when (name) {
+            "EXTREMO" -> listOf("anim_half", "blur")
+            "EQUILIBRADO" -> listOf("anim_half")
+            else -> listOf("anim_half", "background")
+        }
+        if (name == "BATERIA" && selectedPackage.isBlank()) {
+            Toast.makeText(this, "Escolha um jogo para aplicar o limite em segundo plano.", Toast.LENGTH_LONG).show(); return
         }
         Thread {
             try {
-                val pkg = selectedPackage
-                require(pkg.matches(Regex("[A-Za-z0-9_.]+"))) { "Pacote inválido" }
-                val oldPkgs = shell("settings get global angle_gl_driver_selection_pkgs").trim().takeUnless { it == "null" }.orEmpty()
-                val oldValues = shell("settings get global angle_gl_driver_selection_values").trim().takeUnless { it == "null" }.orEmpty()
-                val packageList = oldPkgs.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-                val valueList = oldValues.split(',').map { it.trim() }
-                val mapping = linkedMapOf<String, String>()
-                packageList.forEachIndexed { index, name ->
-                    if (name.matches(Regex("[A-Za-z0-9_.]+"))) {
-                        mapping[name] = valueList.getOrNull(index)?.takeIf { it in listOf("angle", "native", "default") } ?: "default"
-                    }
+                selected.forEach { id ->
+                    val opt = opts.first { it.id == id }
+                    applyBlocking(opt)
+                    prefs.edit().putBoolean("enabled_" + id, true).commit()
                 }
-                if (enable) mapping[pkg] = "angle" else mapping.remove(pkg)
-                if (mapping.isEmpty()) {
+                prefs.edit().putString("profile", name).commit()
+                runOnUiThread { Toast.makeText(this, "Perfil " + name + " aplicado.", Toast.LENGTH_LONG).show(); render() }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Perfil incompleto: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show(); render() }
+            }
+        }.start()
+    }
+
+    private fun applyBlocking(opt: Opt) {
+        when (opt.id) {
+            "anim_half" -> setSettings("global", mapOf("animator_duration_scale" to "0.5", "transition_animation_scale" to "0.5", "window_animation_scale" to "0.5"))
+            "blur" -> setSettings("global", mapOf("disable_window_blurs" to "1"))
+            "background" -> setOps(listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"), "ignore")
+        }
+    }
+
+    private fun setAngle(on: Boolean) {
+        if (selectedPackage.isBlank()) { Toast.makeText(this, "Escolha um jogo primeiro.", Toast.LENGTH_LONG).show(); return }
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            try {
+                val pkg = safePkg()
+                val oldP = shell("settings get global angle_gl_driver_selection_pkgs").trim().takeUnless { it == "null" }.orEmpty()
+                val oldV = shell("settings get global angle_gl_driver_selection_values").trim().takeUnless { it == "null" }.orEmpty()
+                val map = linkedMapOf<String, String>()
+                val ps = oldP.split(',').filter { it.isNotBlank() }
+                val vs = oldV.split(',')
+                ps.forEachIndexed { i, p -> if (p.matches(Regex("[A-Za-z0-9_.]+"))) map[p] = vs.getOrNull(i) ?: "default" }
+                val snap = "angle_previous_" + pkg
+                if (on && !prefs.contains(snap)) prefs.edit().putString(snap, map[pkg] ?: "__ABSENT__").commit()
+                if (on) map[pkg] = "angle" else {
+                    val prev = prefs.getString(snap, "__ABSENT__") ?: "__ABSENT__"
+                    if (prev == "__ABSENT__") map.remove(pkg) else map[pkg] = prev
+                }
+                if (map.isEmpty()) {
                     shell("settings delete global angle_gl_driver_selection_pkgs")
                     shell("settings delete global angle_gl_driver_selection_values")
                 } else {
-                    val pkgs = mapping.keys.joinToString(",")
-                    val values = mapping.values.joinToString(",")
-                    shell("settings put global angle_gl_driver_selection_pkgs '$pkgs'")
-                    shell("settings put global angle_gl_driver_selection_values '$values'")
+                    shell("settings put global angle_gl_driver_selection_pkgs '" + map.keys.joinToString(",") + "'")
+                    shell("settings put global angle_gl_driver_selection_values '" + map.values.joinToString(",") + "'")
                 }
-                val checkPkgs = shell("settings get global angle_gl_driver_selection_pkgs").trim()
-                val checkValues = shell("settings get global angle_gl_driver_selection_values").trim()
-                val verified = if (enable) {
-                    val p = checkPkgs.split(',')
-                    val v = checkValues.split(',')
-                    val i = p.indexOf(pkg)
-                    i >= 0 && v.getOrNull(i) == "angle"
-                } else pkg !in checkPkgs.split(',')
-                runOnUiThread {
-                    val message = if (!verified) "Android não confirmou ANGLE. O aparelho pode não oferecer suporte."
-                    else if (enable) "ANGLE selecionado para $selectedLabel. Feche e abra o jogo para testar."
-                    else "Seleção ANGLE removida; regra padrão restaurada."
-                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-                }
+                val chkP = shell("settings get global angle_gl_driver_selection_pkgs").trim().split(',')
+                val chkV = shell("settings get global angle_gl_driver_selection_values").trim().split(',')
+                val ix = chkP.indexOf(pkg)
+                if (on && (ix < 0 || chkV.getOrNull(ix) != "angle")) throw IllegalStateException("Android não confirmou ANGLE.")
+                if (!on) prefs.edit().remove(snap).apply()
+                prefs.edit().putBoolean("angle_" + pkg, on).apply()
+                runOnUiThread { Toast.makeText(this, if (on) "ANGLE selecionado. Feche e abra o jogo para testar." else "Driver anterior restaurado.", Toast.LENGTH_LONG).show(); render() }
             } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this, "Falha ao configurar ANGLE: ${e.message}", Toast.LENGTH_LONG).show()
+                runOnUiThread { Toast.makeText(this, "ANGLE: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun confirmRestore() {
+        AlertDialog.Builder(this).setTitle("Restaurar configurações?")
+            .setMessage("O Rendid restaura os valores guardados antes das alterações.")
+            .setNegativeButton("Cancelar", null).setPositiveButton("RESTAURAR") { _, _ -> restoreAll() }.show()
+    }
+
+    private fun restoreAll() {
+        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku para restaurar.", Toast.LENGTH_LONG).show(); return }
+        Thread {
+            try {
+                restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale", "disable_window_blurs", "private_dns_mode", "private_dns_specifier"))
+                restoreSettings("system", listOf("haptic_feedback_enabled", "sound_effects_enabled", "accelerometer_rotation"))
+                if (selectedPackage.isNotBlank()) {
+                    restoreOps(listOf("FINE_LOCATION", "COARSE_LOCATION", "RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"))
+                    val wasOn = prefs.getBoolean("angle_" + selectedPackage, false)
+                    if (wasOn) setAngle(false)
                 }
+                opts.forEach { prefs.edit().putBoolean("enabled_" + it.id, false).apply() }
+                runOnUiThread { Toast.makeText(this, "Valores anteriores restaurados onde havia cópia salva.", Toast.LENGTH_LONG).show(); render() }
+            } catch (e: Exception) {
+                runOnUiThread { Toast.makeText(this, "Restauração falhou: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show() }
             }
         }.start()
     }
 
     private fun shell(command: String): String {
         val args = Shizuku.UserServiceArgs(ComponentName(this, AngleUserService::class.java))
-            .tag("rendid-angle-service")
-            .processNameSuffix("rendid_angle")
-            .version(2)
-            .daemon(false)
+            .tag("rendid-angle-service").processNameSuffix("rendid_angle").version(4).daemon(false)
         val latch = CountDownLatch(1)
         var remote: IAngleService? = null
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                remote = IAngleService.Stub.asInterface(binder)
-                latch.countDown()
+                remote = IAngleService.Stub.asInterface(binder); latch.countDown()
             }
-            override fun onServiceDisconnected(name: ComponentName?) {
-                remote = null
-            }
+            override fun onServiceDisconnected(name: ComponentName?) { remote = null }
         }
         try {
             Shizuku.bindUserService(args, connection)
-            if (!latch.await(12, TimeUnit.SECONDS)) {
-                throw IllegalStateException("Tempo esgotado ao iniciar o serviço Shizuku.")
-            }
-            return remote?.exec(command) ?: throw IllegalStateException("Serviço Shizuku não conectou.")
+            if (!latch.await(15, TimeUnit.SECONDS)) throw IllegalStateException("Tempo esgotado ao iniciar UserService.")
+            return remote?.exec(command) ?: throw IllegalStateException("UserService não conectou.")
         } finally {
             try { Shizuku.unbindUserService(args, connection, true) } catch (_: Exception) { }
         }
@@ -276,23 +381,19 @@ class MainActivity : Activity() {
         val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { pm.getLaunchIntentForPackage(it.packageName) != null && it.packageName != packageName }
             .sortedBy { pm.getApplicationLabel(it).toString().lowercase() }
-        if (apps.isEmpty()) {
-            Toast.makeText(this, "Nenhum jogo/aplicativo iniciável encontrado.", Toast.LENGTH_LONG).show()
-            return
-        }
-        val names = apps.map { pm.getApplicationLabel(it).toString() }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("Escolher jogo instalado").setItems(names) { _, index ->
-            val app = apps[index]
-            selectedPackage = app.packageName
-            selectedLabel = pm.getApplicationLabel(app).toString()
-            prefs.edit().putString("selected_game", selectedPackage).putString("selected_game_label", selectedLabel).apply()
-            render()
-        }.setNegativeButton("Cancelar", null).show()
+        if (apps.isEmpty()) { Toast.makeText(this, "Nenhum aplicativo iniciável encontrado.", Toast.LENGTH_LONG).show(); return }
+        AlertDialog.Builder(this).setTitle("Escolher jogo instalado")
+            .setItems(apps.map { pm.getApplicationLabel(it).toString() }.toTypedArray()) { _, i ->
+                selectedPackage = apps[i].packageName
+                selectedLabel = pm.getApplicationLabel(apps[i]).toString()
+                prefs.edit().putString("selected_game", selectedPackage).putString("selected_game_label", selectedLabel).apply()
+                render()
+            }.setNegativeButton("Cancelar", null).show()
     }
 
-    private fun launchSelectedGame() {
+    private fun launchSelected() {
         val intent = packageManager.getLaunchIntentForPackage(selectedPackage)
-        if (intent == null) Toast.makeText(this, "Não foi possível abrir esse jogo.", Toast.LENGTH_LONG).show()
+        if (intent == null) Toast.makeText(this, "Não foi possível abrir o jogo.", Toast.LENGTH_LONG).show()
         else startActivity(intent)
     }
 }
