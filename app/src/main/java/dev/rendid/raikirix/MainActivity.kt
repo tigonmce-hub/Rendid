@@ -404,13 +404,13 @@ class MainActivity : Activity() {
                     results.add(label + ": FALHOU — " + (e.message ?: "erro"))
                 }
             }
-            probe("Game Mode", "cmd game list-modes " + safePkg()) { !it.contains("Unknown", true) && !it.contains("Error", true) }
-            probe("Intervenção Papelão", "device_config get game_overlay " + safePkg()) { true }
-            probe("ANGLE por pacote", "settings get global angle_gl_driver_selection_pkgs") { true }
-            probe("Driver ANGLE", "settings get global angle_gl_driver_selection_values") { true }
-            probe("GPU clock legível", "for f in /sys/class/kgsl/kgsl-3d0/gpuclk /sys/class/devfreq/*gpu*/cur_freq /sys/class/devfreq/*mali*/cur_freq; do [ -r \\"\\$f\\" ] && echo \\"\\$f=$(cat \\"\\$f\\" 2>/dev/null)\\"; done") { it.isNotBlank() }
-            probe("CPU clock legível", "for f in /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq; do [ -r \\"\\$f\\" ] && echo \\"\\$f=$(cat \\"\\$f\\" 2>/dev/null)\\"; done") { it.isNotBlank() }
-            probe("Game package instalado", "pm path " + safePkg()) { it.startsWith("package:") }
+            probe("Game Mode", "cmd game list-modes " + safePkg(), { !it.contains("Unknown", true) && !it.contains("Error", true) })
+            probe("Intervenção Papelão", "device_config get game_overlay " + safePkg(), { it != "null" })
+            probe("ANGLE por pacote", "settings get global angle_gl_driver_selection_pkgs", { it != "null" })
+            probe("Driver ANGLE", "settings get global angle_gl_driver_selection_values", { it != "null" })
+            probe("GPU clock legível", "for f in /sys/class/kgsl/kgsl-3d0/gpuclk /sys/class/devfreq/*gpu*/cur_freq /sys/class/devfreq/*mali*/cur_freq; do [ -r \\"\\$f\\" ] && echo \\"\\$f=$(cat \\"\\$f\\" 2>/dev/null)\\"; done", { it.isNotBlank() })
+            probe("CPU clock legível", "for f in /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq; do [ -r \\"\\$f\\" ] && echo \\"\\$f=$(cat \\"\\$f\\" 2>/dev/null)\\"; done", { it.isNotBlank() })
+            probe("Game package instalado", "pm path " + safePkg(), { it.startsWith("package:") })
             val summary = results.joinToString("\\n\\n")
             runOnUiThread {
                 AlertDialog.Builder(this).setTitle("Teste de recursos • " + selectedLabel)
