@@ -3,6 +3,11 @@ package dev.rendid.raikirix
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.pm.PackageManager
+import android.content.ComponentName
+import android.content.ServiceConnection
+import android.os.IBinder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -13,8 +18,6 @@ import android.view.animation.AlphaAnimation
 import android.widget.*
 import rikka.shizuku.Shizuku
 import kotlin.math.roundToInt
-import java.io.BufferedReader
-import java.io.InputStreamReader
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("rendid", MODE_PRIVATE) }
@@ -241,12 +244,30 @@ class MainActivity : Activity() {
     }
 
     private fun shell(command: String): String {
-        val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
-        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
-        val error = BufferedReader(InputStreamReader(process.errorStream)).use { it.readText() }
-        val code = process.waitFor()
-        if (code != 0) throw IllegalStateException(error.ifBlank { "Comando terminou com código $code" })
-        return output
+        val args = Shizuku.UserServiceArgs(ComponentName(this, AngleUserService::class.java))
+            .tag("rendid-angle-service")
+            .version(1)
+            .daemon(false)
+        val latch = CountDownLatch(1)
+        var remote: IAngleService? = null
+        val connection = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                remote = IAngleService.Stub.asInterface(binder)
+                latch.countDown()
+            }
+            override fun onServiceDisconnected(name: ComponentName?) {
+                remote = null
+            }
+        }
+        try {
+            Shizuku.bindUserService(args, connection)
+            if (!latch.await(12, TimeUnit.SECONDS)) {
+                throw IllegalStateException("Tempo esgotado ao iniciar o serviço Shizuku.")
+            }
+            return remote?.exec(command) ?: throw IllegalStateException("Serviço Shizuku não conectou.")
+        } finally {
+            try { Shizuku.unbindUserService(args, connection, true) } catch (_: Exception) { }
+        }
     }
 
     private fun chooseGame() {
