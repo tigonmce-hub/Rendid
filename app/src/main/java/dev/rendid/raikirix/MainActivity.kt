@@ -569,11 +569,24 @@ class MainActivity : Activity() {
         Thread {
             try {
                 restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale", "disable_window_blurs", "private_dns_mode", "private_dns_specifier"))
-                restoreSettings("system", listOf("haptic_feedback_enabled", "sound_effects_enabled", "accelerometer_rotation"))
+                restoreSettings("system", listOf("haptic_feedback_enabled", "sound_effects_enabled", "accelerometer_rotation", "peak_refresh_rate", "min_refresh_rate"))
                 if (selectedPackage.isNotBlank()) {
                     restoreOps(listOf("FINE_LOCATION", "COARSE_LOCATION", "RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"))
+                    val gameConfigKey = "game_overlay_previous_" + safePkg()
+                    if (prefs.contains(gameConfigKey)) {
+                        val oldConfig = prefs.getString(gameConfigKey, "__NULL__") ?: "__NULL__"
+                        if (oldConfig == "__NULL__") shell("device_config delete game_overlay " + safePkg())
+                        else shell("device_config put game_overlay " + safePkg() + " '" + oldConfig.replace("'", "") + "'")
+                        shell("cmd game mode standard " + safePkg())
+                        prefs.edit().remove(gameConfigKey).putBoolean("paper_" + selectedPackage, false).commit()
+                    }
                     val wasOn = prefs.getBoolean("angle_" + selectedPackage, false)
                     if (wasOn) setAngle(false)
+                }
+                if (prefs.contains("display_size_before_stretch")) {
+                    val previousSize = prefs.getString("display_size_before_stretch", "__RESET__") ?: "__RESET__"
+                    if (previousSize == "__RESET__") shell("wm size reset") else shell("wm size " + previousSize)
+                    prefs.edit().remove("display_size_before_stretch").commit()
                 }
                 opts.forEach { prefs.edit().putBoolean("enabled_" + it.id, false).apply() }
                 runOnUiThread { Toast.makeText(this, "Valores anteriores restaurados onde havia cópia salva.", Toast.LENGTH_LONG).show(); render() }
