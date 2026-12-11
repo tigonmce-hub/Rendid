@@ -504,6 +504,10 @@ class MainActivity : Activity() {
                 val gameMode = when (name) { "EXTREMO" -> "performance"; "BATERIA" -> "battery"; else -> "standard" }
                 val modeResult = shell("cmd game mode " + gameMode + " " + safePkg())
                 if (modeResult.contains("Error", true) || modeResult.contains("Unknown", true)) throw IllegalStateException(modeResult)
+                if (name == "EXTREMO") {
+                    val maxHz = if (android.os.Build.VERSION.SDK_INT >= 23) windowManager.defaultDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 60f else 60f
+                    setSettings("system", mapOf("peak_refresh_rate" to maxHz.toString(), "min_refresh_rate" to maxHz.toString()))
+                }
                 prefs.edit().putString(profilePrefKey(), name).commit()
                 runOnUiThread { Toast.makeText(this, "Perfil " + name + " aplicado.", Toast.LENGTH_LONG).show(); render() }
             } catch (e: Exception) {
