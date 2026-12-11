@@ -420,6 +420,31 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun applyGameDownscaleBlocking(performanceFactor: String, batteryFactor: String) {
+        val pkg = safePkg()
+        val key = "game_overlay_previous_" + pkg
+        if (!prefs.contains(key)) {
+            val old = shell("device_config get game_overlay " + pkg).trim()
+            prefs.edit().putString(key, if (old == "null") "__NULL__" else old).commit()
+        }
+        val config = "mode=2,downscaleFactor=" + performanceFactor + ":mode=3,downscaleFactor=" + batteryFactor
+        shell("device_config put game_overlay " + pkg + " '" + config + "'")
+        val actual = shell("device_config get game_overlay " + pkg).trim()
+        if (!actual.contains("downscaleFactor=" + performanceFactor) || !actual.contains("downscaleFactor=" + batteryFactor)) {
+            throw IllegalStateException("Game Overlay não confirmou os dois modos: " + actual)
+        }
+    }
+
+    private fun restoreGameDownscaleBlocking() {
+        val pkg = safePkg()
+        val key = "game_overlay_previous_" + pkg
+        if (!prefs.contains(key)) return
+        val old = prefs.getString(key, "__NULL__") ?: "__NULL__"
+        if (old == "__NULL__") shell("device_config delete game_overlay " + pkg)
+        else shell("device_config put game_overlay " + pkg + " '" + old.replace("'", "") + "'")
+        prefs.edit().remove(key).commit()
+    }
+
     private fun setGameMode(mode: String) {
         if (selectedPackage.isBlank()) { Toast.makeText(this, "Escolha um jogo instalado primeiro.", Toast.LENGTH_LONG).show(); return }
         if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
@@ -540,12 +565,25 @@ class MainActivity : Activity() {
                     applyBlocking(opt)
                     prefs.edit().putBoolean("enabled_" + id, true).commit()
                 }
-                val gameMode = when (name) { "EXTREMO" -> "performance"; "BATERIA" -> "battery"; else -> "standard" }
-                val modeResult = shell("cmd game mode " + gameMode + " " + safePkg())
-                if (modeResult.contains("Error", true) || modeResult.contains("Unknown", true)) throw IllegalStateException(modeResult)
-                if (name == "EXTREMO") {
-                    val maxHz = if (android.os.Build.VERSION.SDK_INT >= 23) windowManager.defaultDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 60f else 60f
-                    setSettings("system", mapOf("peak_refresh_rate" to maxHz.toString(), "min_refresh_rate" to maxHz.toString()))
+                val pkg = safePkg()
+                when (name) {
+                    "EXTREMO" -> {
+                        applyGameDownscaleBlocking("0.7", "0.85")
+                        val maxHz = windowManager.defaultDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 60f
+                        setSettings("system", mapOf("peak_refresh_rate" to maxHz.toString(), "min_refresh_rate" to maxHz.toString()))
+                        val out = shell("cmd game mode performance " + pkg)
+                        if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
+                    }
+                    "BATERIA" -> {
+                        applyGameDownscaleBlocking("0.7", "0.85")
+                        val out = shell("cmd game mode battery " + pkg)
+                        if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
+                    }
+                    else -> {
+                        restoreGameDownscaleBlocking()
+                        val out = shell("cmd game mode standard " + pkg)
+                        if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
+                    }
                 }
                 prefs.edit().putString(profilePrefKey(), name).commit()
                 runOnUiThread { Toast.makeText(this, "Perfil " + name + " aplicado.", Toast.LENGTH_LONG).show(); render() }
