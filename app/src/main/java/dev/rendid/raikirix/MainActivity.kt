@@ -27,6 +27,27 @@ class MainActivity : Activity() {
     private val purple = Color.rgb(157, 112, 255)
     private var selectedPackage = ""
     private var selectedLabel = "Nenhum jogo selecionado"
+    @Volatile private var userService: IAngleService? = null
+    private var userServiceLatch: CountDownLatch? = null
+    private val userServiceLock = Object()
+    private val userServiceArgs by lazy {
+        Shizuku.UserServiceArgs(ComponentName(this, AngleUserService::class.java))
+            .tag("rendid-shell-service").processNameSuffix("rendid_shell").version(5).daemon(true)
+    }
+    private val userServiceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            synchronized(userServiceLock) {
+                userService = IAngleService.Stub.asInterface(binder)
+                userServiceLatch?.countDown()
+            }
+        }
+        override fun onServiceDisconnected(name: ComponentName?) {
+            synchronized(userServiceLock) {
+                userService = null
+                userServiceLatch?.countDown()
+            }
+        }
+    }
 
     private data class Opt(val id: String, val name: String, val detail: String, val perGame: Boolean = false)
     private val opts = listOf(
@@ -356,24 +377,33 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    @Synchronized
     private fun shell(command: String): String {
-        val args = Shizuku.UserServiceArgs(ComponentName(this, AngleUserService::class.java))
-            .tag("rendid-angle-service").processNameSuffix("rendid_angle").version(4).daemon(false)
-        val latch = CountDownLatch(1)
-        var remote: IAngleService? = null
-        val connection = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                remote = IAngleService.Stub.asInterface(binder); latch.countDown()
+        check(ready()) { "Shizuku não está autorizado ou desconectou." }
+        require(command.length <= 4096) { "Comando muito longo." }
+        var remote = userService
+        if (remote == null) {
+            val latch = CountDownLatch(1)
+            synchronized(userServiceLock) {
+                userServiceLatch = latch
+                Shizuku.bindUserService(userServiceArgs, userServiceConnection)
             }
-            override fun onServiceDisconnected(name: ComponentName?) { remote = null }
+            if (!latch.await(35, TimeUnit.SECONDS)) {
+                synchronized(userServiceLock) { userServiceLatch = null }
+                throw IllegalStateException("Shizuku não iniciou o serviço em 35 segundos. Confira se está ativo e autorizado; tente reconectar.")
+            }
+            synchronized(userServiceLock) {
+                userServiceLatch = null
+                remote = userService
+            }
         }
-        try {
-            Shizuku.bindUserService(args, connection)
-            if (!latch.await(15, TimeUnit.SECONDS)) throw IllegalStateException("Tempo esgotado ao iniciar UserService.")
-            return remote?.exec(command) ?: throw IllegalStateException("UserService não conectou.")
-        } finally {
-            try { Shizuku.unbindUserService(args, connection, true) } catch (_: Exception) { }
-        }
+        return remote?.exec(command) ?: throw IllegalStateException("O serviço Shizuku desconectou antes de executar o comando.")
+    }
+
+    override fun onDestroy() {
+        try { Shizuku.unbindUserService(userServiceArgs, userServiceConnection, false) } catch (_: Exception) { }
+        userService = null
+        super.onDestroy()
     }
 
     private fun chooseGame() {
