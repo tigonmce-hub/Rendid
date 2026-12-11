@@ -4,7 +4,6 @@ import android.app.Activity
 import android.os.Bundle
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.view.Gravity
 import android.widget.*
 import rikka.shizuku.Shizuku
 import java.io.BufferedReader
@@ -28,39 +27,161 @@ class MainActivity : Activity() {
         "TOQUE E CONTROLES" to listOf("Toque Rápido","Toque Duplo Rápido","Bordas Livres","Navegação Fixa","Rotação Travada","Sem Vibração","Mira DPI","Zero Animação","Velocidade do Ponteiro"),
         "SISTEMA" to listOf("Congelar Sistema da Marca","GPS Off no Jogo","Sem Sobreposições","Sem Ok Google no Jogo","Sem Realce de Vídeo da Marca","Apps de Fundo Restritos","Jogo Offline (IA)","Sensores Só pro Jogo","Sem Freio Térmico no Jogo","Armazenamento Rápido","Limpar Cache Geral","Otimização Noturna")
     )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = bg; window.navigationBarColor = bg
-        Shizuku.addRequestPermissionResultListener { _, result -> logText = if (result == PackageManager.PERMISSION_GRANTED) "Permissão Shizuku concedida." else "Permissão Shizuku negada."; render() }
+        pkgName = prefs.getString("pkg", "") ?: ""
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        Shizuku.addRequestPermissionResultListener { _, result ->
+            logText = if (result == PackageManager.PERMISSION_GRANTED) "Permissão Shizuku concedida." else "Permissão Shizuku negada."
+            render()
+        }
         render()
     }
-    private fun dp(v:Int) = (v * resources.displayMetrics.density).roundToInt()
-    private fun label(s:String, size:Float=14f, color:Int=Color.WHITE) = TextView(this).apply { text=s; textSize=size; setTextColor(color); setPadding(dp(2),dp(5),dp(2),dp(5)) }
-    private fun card() = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(10),dp(14),dp(10)); setBackgroundColor(panel); layoutParams=LinearLayout.LayoutParams(-1,-2).apply { setMargins(0,dp(7),0,dp(7)) } }
-    private fun btn(s:String, action:()->Unit) = Button(this).apply { text=s; setOnClickListener { action() } }
-    private fun granted() = try { Shizuku.pingBinder() && Shizuku.checkSelfPermission()==PackageManager.PERMISSION_GRANTED } catch (_:Exception) { false }
-    private fun render() {
-        val body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(12),dp(16),dp(20)) }
-        body.setBackgroundColor(bg)
-        body.addView(label("RAIKIRI X",28f,cyan)); body.addView(label("GAME OPTIMIZATION • PRO-INSPIRED",11f,Color.LTGRAY))
-        val status=card(); status.addView(label("SHIZUKU • "+if(granted()) "AUTORIZADO" else "NÃO AUTORIZADO",16f,cyan)); status.addView(label(logText,12f,Color.LTGRAY))
-        status.addView(btn("Conectar / autorizar Shizuku") { if(!Shizuku.pingBinder()) { logText="Inicie o serviço Shizuku e tente novamente."; render() } else if(granted()) { logText=shell("id"); render() } else Shizuku.requestPermission(1) }); body.addView(status)
-        val game=card(); game.addView(label("JOGO SELECIONADO",16f,cyan))
-        val input=EditText(this).apply { hint="Pacote do jogo (ex.: com.dts.freefireth)"; setSingleLine(true); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY); setText(pkgName) }; game.addView(input)
-        game.addView(btn("Salvar jogo") { pkgName=input.text.toString().trim(); prefs.edit().putString("pkg",pkgName).apply(); logText="Jogo selecionado: "+pkgName; render() }); body.addView(game)
-        val paper=card(); paper.addView(label("PAPELÃO EXTREMO • OPENGL ES",18f,cyan)); paper.addView(label("Protótipo: altera a resolução lógica do Android. Afeta a tela inteira; não injeta OpenGL nem muda texturas internas do jogo.",12f,Color.LTGRAY))
-        paper.addView(btn("Aplicar resolução 75% (Shizuku)") { applyPaper() }); paper.addView(btn("Restaurar resolução") { if(granted()) { logText=shell("wm size reset"); render() } else { logText="Autorize Shizuku primeiro."; render() } }); body.addView(paper)
-        val profiles=card(); profiles.addView(label("PERFIS",16f,cyan)); listOf("Extremo","Equilibrado","Bateria","Personalizado").forEach { p -> profiles.addView(btn(p) { prefs.edit().putString("profile",p).apply(); logText="Perfil selecionado: "+p; render() }) }; body.addView(profiles)
-        groups.forEach { (name,items) -> val c=card(); c.addView(label(name,16f,cyan)); items.forEach { item -> val cb=CheckBox(this).apply { text=item; setTextColor(Color.WHITE); isChecked=prefs.getBoolean("opt_"+item,false); setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("opt_"+item,checked).apply() } }; c.addView(cb) }; body.addView(c) }
-        val history=card(); history.addView(label("LOG DE AÇÕES",16f,cyan)); history.addView(label(logText,12f,Color.LTGRAY)); body.addView(history)
-        val scroll=ScrollView(this); scroll.addView(body); setContentView(scroll)
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
+    private fun label(s: String, size: Float = 14f, color: Int = Color.WHITE) =
+        TextView(this).apply {
+            text = s
+            textSize = size
+            setTextColor(color)
+            setPadding(dp(2), dp(5), dp(2), dp(5))
+        }
+    private fun card() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(14), dp(10), dp(14), dp(10))
+        setBackgroundColor(panel)
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(7), 0, dp(7)) }
     }
-    private fun shell(command:String):String = try { val p=Shizuku.newProcess(arrayOf("sh","-c",command),null,null); val out=BufferedReader(InputStreamReader(p.inputStream)).readText(); val err=BufferedReader(InputStreamReader(p.errorStream)).readText(); val code=p.waitFor(); "exit="+code+"\n"+out+"\n"+err } catch(e:Exception) { "Falha: "+e.message }
+    private fun btn(s: String, action: () -> Unit) =
+        Button(this).apply { text = s; setOnClickListener { action() } }
+    private fun granted() = try {
+        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    } catch (_: Exception) { false }
+
+    private fun render() {
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(20))
+            setBackgroundColor(bg)
+        }
+        body.addView(label("RAIKIRI X", 28f, cyan))
+        body.addView(label("GAME OPTIMIZATION • PRO-INSPIRED", 11f, Color.LTGRAY))
+        val status = card()
+        status.addView(label("SHIZUKU • " + if (granted()) "AUTORIZADO" else "NÃO AUTORIZADO", 16f, cyan))
+        status.addView(label(logText, 12f, Color.LTGRAY))
+        status.addView(btn("Conectar / autorizar Shizuku") {
+            when {
+                !Shizuku.pingBinder() -> { logText = "Inicie o serviço Shizuku e tente novamente."; render() }
+                granted() -> { logText = shell("id"); render() }
+                else -> Shizuku.requestPermission(1)
+            }
+        })
+        body.addView(status)
+
+        val game = card()
+        game.addView(label("JOGO SELECIONADO", 16f, cyan))
+        val input = EditText(this).apply {
+            hint = "Pacote do jogo (ex.: com.dts.freefireth)"
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.GRAY)
+            setText(pkgName)
+        }
+        game.addView(input)
+        game.addView(btn("Salvar jogo") {
+            pkgName = input.text.toString().trim()
+            prefs.edit().putString("pkg", pkgName).apply()
+            logText = "Jogo selecionado: $pkgName"
+            render()
+        })
+        body.addView(game)
+
+        val paper = card()
+        paper.addView(label("PAPELÃO EXTREMO • OPENGL ES", 18f, cyan))
+        paper.addView(label("Protótipo: altera a resolução lógica do Android. Afeta a tela inteira; não injeta OpenGL nem muda texturas internas do jogo.", 12f, Color.LTGRAY))
+        paper.addView(btn("Aplicar resolução 75% (Shizuku)") { applyPaper() })
+        paper.addView(btn("Restaurar resolução") {
+            if (granted()) { logText = shell("wm size reset"); render() }
+            else { logText = "Autorize Shizuku primeiro."; render() }
+        })
+        body.addView(paper)
+
+        val profiles = card()
+        profiles.addView(label("PERFIS", 16f, cyan))
+        listOf("Extremo", "Equilibrado", "Bateria", "Personalizado").forEach { profile ->
+            profiles.addView(btn(profile) {
+                prefs.edit().putString("profile", profile).apply()
+                logText = "Perfil selecionado: $profile"
+                render()
+            })
+        }
+        body.addView(profiles)
+
+        groups.forEach { (name, items) ->
+            val section = card()
+            section.addView(label(name, 16f, cyan))
+            items.forEach { item ->
+                val checkbox = CheckBox(this).apply {
+                    text = item
+                    setTextColor(Color.WHITE)
+                    isChecked = prefs.getBoolean("opt_$item", false)
+                    setOnCheckedChangeListener { _, checked ->
+                        prefs.edit().putBoolean("opt_$item", checked).apply()
+                    }
+                }
+                section.addView(checkbox)
+            }
+            body.addView(section)
+        }
+        val history = card()
+        history.addView(label("LOG DE AÇÕES", 16f, cyan))
+        history.addView(label(logText, 12f, Color.LTGRAY))
+        body.addView(history)
+        val scroll = ScrollView(this)
+        scroll.addView(body)
+        setContentView(scroll)
+    }
+
+    // Shizuku 13.1.x tornou Shizuku.newProcess privado. A chamada refletiva mantém
+    // compatibilidade com a API 13.1.5 enquanto a migração para UserService é feita.
+    private fun shell(command: String): String = try {
+        if (!granted()) return "Shizuku não está autorizado."
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        val process = method.invoke(null, arrayOf("sh", "-c", command), null, null) as Process
+        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
+        val error = BufferedReader(InputStreamReader(process.errorStream)).use { it.readText() }
+        val exitCode = process.waitFor()
+        process.destroy()
+        "exit=$exitCode\n$output\n$error".trim()
+    } catch (e: Exception) {
+        "Falha ao executar comando Shizuku: ${e.cause?.message ?: e.message}"
+    }
+
     private fun applyPaper() {
-        if(!granted()) { logText="Autorize Shizuku primeiro."; render(); return }
-        val current=shell("wm size"); val m=Regex("(\\d+)x(\\d+)").find(current)
-        if(m==null) { logText="Não identifiquei a resolução atual: "+current; render(); return }
-        val w=(m.groupValues[1].toInt()*0.75).roundToInt(); val h=(m.groupValues[2].toInt()*0.75).roundToInt()
-        prefs.edit().putString("original_size",m.value).apply(); logText=shell("wm size "+w+"x"+h); render()
+        if (!granted()) {
+            logText = "Autorize Shizuku primeiro."
+            render()
+            return
+        }
+        val current = shell("wm size")
+        val match = Regex("(\\d+)x(\\d+)").find(current)
+        if (match == null) {
+            logText = "Não identifiquei a resolução atual: $current"
+            render()
+            return
+        }
+        val width = (match.groupValues[1].toInt() * 0.75).roundToInt()
+        val height = (match.groupValues[2].toInt() * 0.75).roundToInt()
+        prefs.edit().putString("original_size", match.value).apply()
+        logText = shell("wm size ${width}x${height}")
+        render()
     }
 }
