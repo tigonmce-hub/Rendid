@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private var selectedLabel = "Nenhum jogo selecionado"
     @Volatile private var userService: IAngleService? = null
     private var userServiceLatch: CountDownLatch? = null
+    private var serviceBinding = false
     private val userServiceLock = Object()
     private val userServiceArgs by lazy {
         Shizuku.UserServiceArgs(ComponentName(this, AngleUserService::class.java))
@@ -40,13 +41,15 @@ class MainActivity : Activity() {
     private val userServiceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             synchronized(userServiceLock) {
-                userService = IAngleService.Stub.asInterface(binder)
+                userService = binder?.let { IAngleService.Stub.asInterface(it) }
+                serviceBinding = false
                 userServiceLatch?.countDown()
             }
         }
         override fun onServiceDisconnected(name: ComponentName?) {
             synchronized(userServiceLock) {
                 userService = null
+                serviceBinding = false
                 userServiceLatch?.countDown()
             }
         }
@@ -672,29 +675,95 @@ class MainActivity : Activity() {
     @Synchronized
     private fun shell(command: String): String {
         check(ready()) { "Shizuku não está autorizado ou desconectou." }
-        require(command.length <= 4096) { "Comando muito longo." }
-        var remote = userService
-        if (remote == null) {
-            val latch = CountDownLatch(1)
+        require(command.isNotBlank() && command.length <= 4096) { "Comando inválido ou muito longo." }
+
+        var remote: IAngleService? = null
+        var lastError: String? = null
+
+        // Só repete a etapa de conexão. Nunca repete automaticamente um comando
+        // que já começou a executar, para evitar aplicar duas vezes uma alteração.
+        repeat(3) { attempt ->
             synchronized(userServiceLock) {
-                userServiceLatch = latch
-                Shizuku.bindUserService(userServiceArgs, userServiceConnection)
+                val current = userService
+                if (current != null && current.asBinder().isBinderAlive) {
+                    remote = current
+                } else {
+                    userService = null
+                    val latch = userServiceLatch ?: CountDownLatch(1).also { userServiceLatch = it }
+                    if (!serviceBinding) {
+                        serviceBinding = true
+                        try {
+                            Shizuku.bindUserService(userServiceArgs, userServiceConnection)
+                        } catch (e: Exception) {
+                            serviceBinding = false
+                            userServiceLatch = null
+                            lastError = e.message ?: "Não foi possível solicitar o vínculo ao Shizuku."
+                        }
+                    }
+                    if (remote == null && lastError == null) {
+                        // Aguarda fora do lock; o callback precisa adquirir o mesmo lock.
+                    }
+                }
             }
-            if (!latch.await(35, TimeUnit.SECONDS)) {
-                synchronized(userServiceLock) { userServiceLatch = null }
-                throw IllegalStateException("Shizuku não iniciou o serviço em 35 segundos. Confira se está ativo e autorizado; tente reconectar.")
+
+            if (remote != null) return@repeat
+            if (lastError != null) {
+                if (attempt == 2) throw IllegalStateException(lastError)
+                lastError = null
+            } else {
+                val latch = synchronized(userServiceLock) { userServiceLatch }
+                    ?: throw IllegalStateException("Falha interna ao preparar a conexão Shizuku.")
+                if (!latch.await(20, TimeUnit.SECONDS)) {
+                    synchronized(userServiceLock) {
+                        if (userServiceLatch === latch) userServiceLatch = null
+                        serviceBinding = false
+                    }
+                    lastError = "Tempo esgotado aguardando o serviço Shizuku (tentativa ${attempt + 1}/3)."
+                } else {
+                    synchronized(userServiceLock) {
+                        userServiceLatch = null
+                        val connected = userService
+                        if (connected != null && connected.asBinder().isBinderAlive) remote = connected
+                        else {
+                            serviceBinding = false
+                            lastError = "O serviço Shizuku caiu durante a conexão."
+                        }
+                    }
+                }
             }
-            synchronized(userServiceLock) {
-                userServiceLatch = null
-                remote = userService
-            }
+            if (remote != null) return@repeat
         }
-        return remote?.exec(command) ?: throw IllegalStateException("O serviço Shizuku desconectou antes de executar o comando.")
+
+        val service = remote ?: throw IllegalStateException(
+            (lastError ?: "Shizuku não conseguiu manter o serviço conectado.") +
+                " Abra o Shizuku, confirme 'Em execução' e autorize o Rendid novamente."
+        )
+        if (!service.asBinder().isBinderAlive) {
+            synchronized(userServiceLock) { userService = null; serviceBinding = false }
+            throw IllegalStateException("A conexão caiu antes do comando. Tente novamente.")
+        }
+        return try {
+            service.exec(command)
+        } catch (e: Exception) {
+            synchronized(userServiceLock) {
+                userService = null
+                serviceBinding = false
+                userServiceLatch = null
+            }
+            throw IllegalStateException(
+                "O serviço Shizuku caiu durante a execução; o comando não foi repetido automaticamente. " +
+                    (e.message ?: e.javaClass.simpleName)
+            )
+        }
     }
 
     override fun onDestroy() {
         try { Shizuku.unbindUserService(userServiceArgs, userServiceConnection, false) } catch (_: Exception) { }
-        userService = null
+        synchronized(userServiceLock) {
+            userService = null
+            userServiceLatch = null
+            serviceBinding = false
+        }
         super.onDestroy()
     }
 
