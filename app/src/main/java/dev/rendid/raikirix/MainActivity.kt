@@ -188,7 +188,7 @@ class MainActivity : Activity() {
 
         val status = card()
         status.addView(text(if (ready()) "● SHIZUKU CONECTADO" else "● SHIZUKU NÃO AUTORIZADO", 13f, if (ready()) cyan else Color.YELLOW, true))
-        status.addView(text("Conexão: " + if (Shizuku.pingBinder()) "serviço detectado" else "serviço não detectado" + "\nJogo selecionado: " + selectedLabel, 11f, Color.LTGRAY))
+        status.addView(text("Conexão: " + (if (Shizuku.pingBinder()) "serviço detectado" else "serviço não detectado") + "\nJogo selecionado: " + selectedLabel, 11f, Color.LTGRAY))
         gap(status, 8)
         status.addView(button(if (ready()) "ATUALIZAR CONEXÃO" else "CONECTAR / AUTORIZAR", purple) {
             if (!Shizuku.pingBinder()) {
