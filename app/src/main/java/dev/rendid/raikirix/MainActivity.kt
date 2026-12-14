@@ -1,5 +1,7 @@
 package dev.rendid.raikirix
 
+import android.animation.ValueAnimator
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ComponentName
@@ -69,7 +71,10 @@ class MainActivity : Activity() {
     private fun profilePrefKey() = if (selectedPackage.isBlank()) "profile_default" else "profile_" + selectedPackage
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
-    private fun shape(c: Int, r: Int = 18) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
+    private fun shape(c: Int, r: Int = 18) = GradientDrawable().apply {
+        setColor(c); cornerRadius = dp(r).toFloat()
+        setStroke(dp(1), Color.argb(115, 35, 155, 255))
+    }
     private fun text(s: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
         text = s; textSize = size; setTextColor(color); if (bold) typeface = Typeface.DEFAULT_BOLD
     }
@@ -259,6 +264,12 @@ class MainActivity : Activity() {
         root.addView(text(section.optString("title", "Módulo"), 25f, Color.WHITE, true))
         root.addView(text("MÓDULO INDIVIDUAL • PASTA ORIGINAL", 10f, cyan, true))
         gap(root, 10)
+        val banner = card()
+        banner.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(7, 38, 90), Color.rgb(15, 22, 48))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), Color.rgb(35, 145, 255)) }
+        banner.addView(text("✦  " + section.optString("title", "OTIMIZAÇÃO").uppercase(), 15f, Color.WHITE, true))
+        banner.addView(text("Entre em cada opção para ver explicação, tutorial passo a passo, requisitos, compatibilidade e animação individual.", 11f, Color.rgb(170, 210, 255)))
+        root.addView(banner); animateIn(banner, 0)
+        gap(root, 10)
 
         val overview = card()
         overview.addView(text("O QUE ESTA PASTA FAZ", 13f, cyan, true))
@@ -308,6 +319,24 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun addAnimatedShowcase(root: LinearLayout, section: JSONObject, item: JSONObject) {
+        val hero = card()
+        hero.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(8, 35, 82), Color.rgb(11, 18, 43), Color.rgb(18, 30, 67))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), Color.rgb(38, 155, 255)) }
+        val icon = when { section.optString("id") == "fps" || item.optString("name").contains("FPS", true) -> "⚡"; section.optString("id") == "gpu" -> "🎮"; section.optString("id") == "cpu" -> "🧠"; section.optString("id") == "ram" -> "💾"; section.optString("id") == "touch" -> "👆"; section.optString("id") == "network" -> "📶"; section.optString("id") == "system" || section.optString("id") == "brand" -> "⚙️"; else -> "🛠️" }
+        hero.addView(text(icon, 38f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        hero.addView(text("VISUALIZAÇÃO DO MÓDULO", 11f, cyan, true).apply { gravity = Gravity.CENTER })
+        val metric = text("60 FPS", 34f, Color.WHITE, true).apply { gravity = Gravity.CENTER }
+        gap(hero, 8); hero.addView(metric)
+        hero.addView(text("ANIMAÇÃO DEMONSTRATIVA • NÃO É MEDIÇÃO REAL", 9f, Color.rgb(125, 195, 255), true).apply { gravity = Gravity.CENTER })
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 144; progress = 60; progressTintList = android.content.res.ColorStateList.valueOf(cyan); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(35, 57, 91)) }
+        gap(hero, 10); hero.addView(bar, LinearLayout.LayoutParams(-1, dp(7)))
+        gap(hero, 8); hero.addView(text(item.optString("name", section.optString("title")), 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        root.addView(hero); hero.alpha = 0f; hero.scaleX = .94f; hero.scaleY = .94f
+        hero.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(480).setInterpolator(AccelerateDecelerateInterpolator()).start()
+        val anim = ValueAnimator.ofInt(60, 90, 120, 144, 120, 90, 60).apply { duration = 3200L; repeatCount = ValueAnimator.INFINITE; interpolator = AccelerateDecelerateInterpolator(); addUpdateListener { a -> val value = a.animatedValue as Int; metric.text = "$value FPS"; bar.progress = value } }
+        anim.start(); hero.tag = anim
+    }
+
     private fun renderItemPage(root: LinearLayout) {
         val section = findSection(pageSectionId ?: "") ?: run { pageSectionId = null; pageItemIndex = -1; render(); return }
         val items = section.optJSONArray("items") ?: run { pageItemIndex = -1; render(); return }
@@ -317,6 +346,8 @@ class MainActivity : Activity() {
         gap(root, 10)
         root.addView(text(item.optString("name", "Opção"), 24f, Color.WHITE, true))
         root.addView(text(item.optString("type", "ARQUIVO ORIGINAL").uppercase(), 10f, cyan, true))
+        gap(root, 10)
+        addAnimatedShowcase(root, section, item)
         gap(root, 10)
 
         val explain = card()
