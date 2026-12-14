@@ -110,220 +110,299 @@ class MainActivity : Activity() {
     private fun gap(v: LinearLayout, h: Int = 9) { v.addView(View(this), LinearLayout.LayoutParams(1, dp(h))) }
     private fun ready() = try { Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (_: Exception) { false }
 
+    private var pageSectionId: String? = null
+    private var pageItemIndex: Int = -1
+
     private fun render() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(20), dp(18), dp(30))
+            setPadding(dp(18), dp(18), dp(18), dp(28))
             setBackgroundColor(bg)
         }
         val scroll = ScrollView(this)
+        scroll.isFillViewport = true
         scroll.addView(root)
         setContentView(scroll)
+        root.alpha = 0f
+        root.translationY = dp(12).toFloat()
+        root.animate().alpha(1f).translationY(0f).setDuration(280).start()
 
-        val firstRun = !prefs.getBoolean("onboarding_complete", false)
-        if (firstRun) {
-            root.addView(text("RENDID", 32f, Color.WHITE, true))
-            root.addView(text("ANDROID PERFORMANCE ENGINE", 10f, cyan, true))
-            gap(root, 22)
-
-            val welcome = card()
-            welcome.addView(text("BEM-VINDO AO RENDID", 21f, Color.WHITE, true))
-            welcome.addView(text("Um painel de diagnóstico e otimização por dispositivo. O Rendid identifica o hardware, verifica as permissões e só libera ações compatíveis.", 13f, Color.LTGRAY))
-            gap(welcome, 14)
-            welcome.addView(text("1. INICIE O SHIZUKU", 13f, cyan, true))
-            welcome.addView(text(if (Shizuku.pingBinder()) "Shizuku está em execução." else "Abra o Shizuku e inicie o serviço por ADB ou depuração sem fio.", 11f, Color.LTGRAY))
-            gap(welcome, 7)
-            welcome.addView(button("ABRIR SHIZUKU", purple) {
-                val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                if (launch != null) startActivity(launch)
-                else Toast.makeText(this, "Instale o Shizuku oficial e inicie o serviço.", Toast.LENGTH_LONG).show()
-            })
-            gap(welcome, 12)
-            welcome.addView(text("2. AUTORIZE O RENDID", 13f, cyan, true))
-            welcome.addView(text(if (ready()) "Permissão concedida." else if (Shizuku.pingBinder()) "Shizuku detectado; falta conceder acesso ao Rendid." else "A autorização aparecerá depois que o Shizuku estiver iniciado.", 11f, Color.LTGRAY))
-            gap(welcome, 7)
-            welcome.addView(button("SOLICITAR PERMISSÃO SHIZUKU", panel2) {
-                if (Shizuku.pingBinder()) {
-                    try { Shizuku.requestPermission(1) }
-                    catch (e: Exception) { Toast.makeText(this, e.message ?: "Falha ao solicitar permissão.", Toast.LENGTH_LONG).show() }
-                } else {
-                    Toast.makeText(this, "Inicie o Shizuku primeiro.", Toast.LENGTH_LONG).show()
-                }
-            })
-            gap(welcome, 12)
-            welcome.addView(text("3. DETECÇÃO DO DISPOSITIVO", 13f, cyan, true))
-            val report = DeviceDiagnostics.collect(this)
-            welcome.addView(text(report.manufacturer + " " + report.model + "\n" + report.soc + " • Android " + report.android + " • " + report.ramGb + "\nGPU: " + report.glRenderer, 11f, Color.LTGRAY))
-            gap(welcome, 14)
-            welcome.addView(button("ENTRAR NO RENDID", purple) {
-                prefs.edit().putBoolean("onboarding_complete", true).apply()
-                render()
-            })
-            root.addView(welcome)
-
-            val note = card()
-            note.addView(text("SEM ROOT • SEM PROMESSAS FALSAS", 12f, cyan, true))
-            note.addView(text("Shizuku concede acesso shell limitado; não desbloqueia overclock, não remove proteção térmica e não força FPS em jogos. Cada função será liberada somente quando o Android confirmar que ela é suportada.", 11f, Color.LTGRAY))
-            root.addView(note)
-            return
+        if (!prefs.getBoolean("onboarding_complete", false)) {
+            renderWelcome(root)
+        } else if (pageItemIndex >= 0 && pageSectionId != null) {
+            renderItemPage(root)
+        } else if (pageSectionId != null) {
+            renderSectionPage(root)
+        } else {
+            renderHome(root)
         }
+    }
 
-        root.addView(text("RENDID", 29f, Color.WHITE, true))
-        root.addView(text("GAME SPACE • CONTROLE POR DISPOSITIVO", 10f, cyan, true))
-        gap(root, 14)
-
-        val connection = card()
-        connection.addView(text(if (ready()) "SHIZUKU • AUTORIZADO" else if (Shizuku.pingBinder()) "SHIZUKU • AGUARDANDO AUTORIZAÇÃO" else "SHIZUKU • DESCONECTADO", 14f, if (ready()) cyan else Color.YELLOW, true))
-        connection.addView(text("Acesso shell sem root. A conexão é revalidada antes de cada operação.", 11f, Color.LTGRAY))
-        gap(connection, 8)
-        connection.addView(button(if (ready()) "ATUALIZAR CONEXÃO" else "CONECTAR / AUTORIZAR SHIZUKU", purple) {
-            if (!Shizuku.pingBinder()) {
-                val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                if (launch != null) startActivity(launch)
-                else Toast.makeText(this, "Instale e inicie o Shizuku.", Toast.LENGTH_LONG).show()
-            } else if (!ready()) {
+    private fun renderWelcome(root: LinearLayout) {
+        root.addView(text("RENDID", 34f, Color.WHITE, true))
+        root.addView(text("ANDROID PERFORMANCE CENTER", 10f, cyan, true))
+        gap(root, 18)
+        val hero = card()
+        hero.addView(text("BEM-VINDO AO RENDID", 22f, Color.WHITE, true))
+        gap(hero, 6)
+        hero.addView(text("Uma central de desempenho organizada por módulos. Cada pasta do pacote original terá sua própria área, explicação, tutorial e arquivos separados.", 13f, Color.LTGRAY))
+        gap(hero, 16)
+        hero.addView(text("PASSO 1 • INICIE O SHIZUKU", 12f, cyan, true))
+        hero.addView(text(if (Shizuku.pingBinder()) "Shizuku está em execução." else "Abra o Shizuku e inicie o serviço por depuração sem fio ou ADB.", 11f, Color.LTGRAY))
+        gap(hero, 8)
+        hero.addView(button("ABRIR SHIZUKU", purple) {
+            val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+            if (launch != null) startActivity(launch) else Toast.makeText(this, "Instale o Shizuku oficial primeiro.", Toast.LENGTH_LONG).show()
+        })
+        gap(hero, 14)
+        hero.addView(text("PASSO 2 • AUTORIZE O RENDID", 12f, cyan, true))
+        hero.addView(text(if (ready()) "Permissão concedida." else "Com o Shizuku iniciado, toque no botão para conceder acesso.", 11f, Color.LTGRAY))
+        gap(hero, 8)
+        hero.addView(button("SOLICITAR PERMISSÃO SHIZUKU", panel2) {
+            if (Shizuku.pingBinder()) {
                 try { Shizuku.requestPermission(1) } catch (e: Exception) {
-                    Toast.makeText(this, e.message ?: "Falha na autorização.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, e.message ?: "Falha ao solicitar permissão.", Toast.LENGTH_LONG).show()
                 }
-            } else {
-                Toast.makeText(this, "Shizuku está conectado e autorizado.", Toast.LENGTH_SHORT).show()
-            }
+            } else Toast.makeText(this, "Inicie o Shizuku primeiro.", Toast.LENGTH_LONG).show()
+        })
+        gap(hero, 14)
+        hero.addView(text("PASSO 3 • IDENTIFIQUE O DISPOSITIVO", 12f, cyan, true))
+        val d = DeviceDiagnostics.collect(this)
+        hero.addView(text(d.manufacturer + " " + d.model + " • " + d.soc + "\nAndroid " + d.android + " • RAM " + d.ramGb + "\nGPU: " + d.glRenderer, 11f, Color.LTGRAY))
+        gap(hero, 16)
+        hero.addView(button("ENTRAR NA CENTRAL RENDID", purple) {
+            prefs.edit().putBoolean("onboarding_complete", true).apply()
             render()
         })
-        root.addView(connection)
+        root.addView(hero)
+        val safety = card()
+        safety.addView(text("SEM ROOT • SEM PROMESSAS FALSAS", 12f, cyan, true))
+        safety.addView(text("O app identifica o que o dispositivo suporta. Não promete overclock, FPS desbloqueado ou remoção de proteção térmica. Ajustes não compatíveis ficam bloqueados.", 11f, Color.LTGRAY))
+        root.addView(safety)
+    }
+
+    private fun renderHome(root: LinearLayout) {
+        root.addView(text("RENDID", 30f, Color.WHITE, true))
+        root.addView(text("PERFORMANCE CENTER  /  MÓDULOS", 10f, cyan, true))
+        gap(root, 12)
+
+        val status = card()
+        status.addView(text(if (ready()) "● SHIZUKU CONECTADO" else "● SHIZUKU NÃO AUTORIZADO", 13f, if (ready()) cyan else Color.YELLOW, true))
+        status.addView(text("Conexão: " + if (Shizuku.pingBinder()) "serviço detectado" else "serviço não detectado" + "\nJogo selecionado: " + selectedLabel, 11f, Color.LTGRAY))
+        gap(status, 8)
+        status.addView(button(if (ready()) "ATUALIZAR CONEXÃO" else "CONECTAR / AUTORIZAR", purple) {
+            if (!Shizuku.pingBinder()) {
+                val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                if (launch != null) startActivity(launch) else Toast.makeText(this, "Instale e inicie o Shizuku.", Toast.LENGTH_LONG).show()
+            } else if (!ready()) {
+                try { Shizuku.requestPermission(1) } catch (e: Exception) { Toast.makeText(this, e.message ?: "Erro", Toast.LENGTH_LONG).show() }
+            } else Toast.makeText(this, "Shizuku autorizado.", Toast.LENGTH_SHORT).show()
+        })
+        root.addView(status)
 
         val game = card()
-        game.addView(text("JOGO / APLICATIVO ALVO", 12f, cyan, true))
-        game.addView(text(selectedLabel, 19f, Color.WHITE, true))
-        game.addView(text(if (selectedPackage.isBlank()) "Nenhum pacote selecionado" else selectedPackage, 11f, Color.LTGRAY))
+        game.addView(text("JOGO ALVO", 12f, cyan, true))
+        game.addView(text(selectedLabel, 18f, Color.WHITE, true))
+        game.addView(text(if (selectedPackage.isBlank()) "Escolha um aplicativo para liberar funções por jogo." else selectedPackage, 10f, Color.LTGRAY))
         gap(game, 8)
-        game.addView(button("ESCOLHER APLICATIVO INSTALADO", purple) { chooseGame() })
+        game.addView(button("ESCOLHER JOGO / APLICATIVO", panel2) { chooseGame() })
         if (selectedPackage.isNotBlank()) {
             gap(game, 6)
-            game.addView(button("ABRIR APLICATIVO") { launchSelected() })
+            game.addView(button("ABRIR JOGO", panel2) { launchSelected() })
         }
         root.addView(game)
 
-        val report = DeviceDiagnostics.collect(this)
-        val device = card()
-        device.addView(text("DIAGNÓSTICO DO DISPOSITIVO", 14f, cyan, true))
-        device.addView(text(report.manufacturer + " " + report.model + " • " + report.device, 14f, Color.WHITE, true))
-        device.addView(text("SoC: " + report.soc + "\nAndroid " + report.android + " (API " + report.sdk + ") • RAM " + report.ramGb + "\nGPU: " + report.glRenderer + "\n" + report.glVersion + "\n" + report.vulkan + "\nTela: " + report.maxHz + " • Térmica: " + report.thermal + "\nABI: " + report.abi, 11f, Color.LTGRAY))
-        gap(device, 8)
-        device.addView(button("TESTAR RECURSOS COM SHIZUKU", panel2) { runHardwareTests() })
-        root.addView(device)
+        val device = DeviceDiagnostics.collect(this)
+        val diagnostic = card()
+        diagnostic.addView(text("DIAGNÓSTICO DO DISPOSITIVO", 13f, cyan, true))
+        diagnostic.addView(text(device.manufacturer + " " + device.model + "  •  " + device.soc, 14f, Color.WHITE, true))
+        diagnostic.addView(text("Android " + device.android + " (API " + device.sdk + ") • RAM " + device.ramGb + "\nGPU: " + device.glRenderer + "\n" + device.glVersion + "\n" + device.vulkan + "\nTela: " + device.maxHz + " • Térmica: " + device.thermal, 11f, Color.LTGRAY))
+        gap(diagnostic, 8)
+        diagnostic.addView(button("EXECUTAR TESTE DE COMPATIBILIDADE", panel2) { runHardwareTests() })
+        root.addView(diagnostic)
 
-        val fps = card()
-        fps.addView(text("FPS / GAME MANAGER", 14f, cyan, true))
-        fps.addView(text("Modos do Android por aplicativo. A disponibilidade depende da versão do Android, da ROM e do jogo.", 11f, Color.LTGRAY))
-        gap(fps, 7)
-        fps.addView(button("MODO PERFORMANCE", purple) { setGameMode("performance") })
-        gap(fps, 5)
-        fps.addView(button("MODO BATERIA", panel2) { setGameMode("battery") })
-        gap(fps, 5)
-        fps.addView(button("MODO PADRÃO", panel2) { setGameMode("standard") })
-        gap(fps, 5)
-        fps.addView(button("PAPELÃO EXTREMO • DOWNSCALE DE JOGO", panel2) { setPaperMode(true) })
-        gap(fps, 5)
-        fps.addView(button("RESTAURAR DOWNSCALE", panel2) { setPaperMode(false) })
-        root.addView(fps)
-
-        val graphics = card()
-        graphics.addView(text("GPU / TELA / RENDERIZAÇÃO", 14f, purple, true))
-        graphics.addView(text("O Rendid lê a GPU e solicita apenas opções oferecidas pelo Android. ANGLE não garante melhora nem altera automaticamente o motor gráfico interno do jogo.", 11f, Color.LTGRAY))
-        gap(graphics, 7)
-        graphics.addView(button(if (prefs.getBoolean("angle_" + selectedPackage, false)) "RESTAURAR DRIVER ANGLE" else "SELECIONAR ANGLE PARA O JOGO", purple) {
+        val quick = card()
+        quick.addView(text("ATALHOS DO DISPOSITIVO", 13f, cyan, true))
+        quick.addView(text("Ações verificáveis que não dependem de scripts importados.", 10f, Color.LTGRAY))
+        gap(quick, 7)
+        quick.addView(button("GAME MODE • PERFORMANCE", purple) { setGameMode("performance") })
+        gap(quick, 5)
+        quick.addView(button("GAME MODE • PADRÃO / RESTAURAR", panel2) { setGameMode("standard") })
+        gap(quick, 5)
+        quick.addView(button("PAPELÃO EXTREMO • DOWNSCALE SUPORTADO", panel2) { setPaperMode(true) })
+        gap(quick, 5)
+        quick.addView(button("RESTAURAR DOWNSCALE", panel2) { setPaperMode(false) })
+        gap(quick, 5)
+        quick.addView(button("ANGLE PARA O JOGO SELECIONADO", panel2) {
             setAngle(!prefs.getBoolean("angle_" + selectedPackage, false))
         })
-        gap(graphics, 5)
-        graphics.addView(button("SOLICITAR MAIOR TAXA DE ATUALIZAÇÃO", panel2) { setMaxHz(true) })
-        gap(graphics, 5)
-        graphics.addView(button("RESTAURAR TAXA ANTERIOR", panel2) { setMaxHz(false) })
-        root.addView(graphics)
+        gap(quick, 5)
+        quick.addView(button("SOLICITAR TAXA MÁXIMA DA TELA", panel2) { setMaxHz(true) })
+        gap(quick, 5)
+        quick.addView(button("RESTAURAR TAXA DA TELA", panel2) { setMaxHz(false) })
+        root.addView(quick)
 
-        val system = card()
-        system.addView(text("TOQUE / SISTEMA / REDE", 14f, cyan, true))
-        system.addView(text("Ajustes reversíveis do Android. As alterações de sistema podem afetar outros aplicativos; as opções por jogo atuam somente no pacote escolhido.", 11f, Color.LTGRAY))
-        gap(system, 6)
-        opts.forEach { opt -> addToggle(system, opt) }
-        root.addView(system)
+        val heading = card()
+        heading.addView(text("BIBLIOTECA DE OTIMIZAÇÃO", 17f, Color.WHITE, true))
+        heading.addView(text("Cada pasta abaixo abre uma página própria. Dentro dela ficam as subpastas, arquivos, explicação e tutorial de uso.", 11f, Color.LTGRAY))
+        gap(heading, 6)
+        heading.addView(text("276 arquivos catalogados • 78 scripts • 67 documentos • 41 APKs • 8 bibliotecas nativas • imagens, vídeos e configurações", 10f, cyan, true))
+        root.addView(heading)
 
-        val overlay = card()
-        overlay.addView(text("PAINEL FLUTUANTE", 13f, cyan, true))
-        overlay.addView(text("Permissão de sobreposição é opcional e só é solicitada quando você ativa o painel.", 11f, Color.LTGRAY))
-        gap(overlay, 7)
-        overlay.addView(button(if (Settings.canDrawOverlays(this)) "INICIAR PAINEL FLUTUANTE" else "PERMITIR SOBREPOSIÇÃO", panel2) {
-            if (!Settings.canDrawOverlays(this)) {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
-            } else {
-                val i = Intent(this, GameOverlayService::class.java)
-                if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
-            }
-        })
-        root.addView(overlay)
+        val sections = loadSections()
+        sections.forEachIndexed { index, section ->
+            val tile = card()
+            val title = section.optString("title", "Módulo")
+            tile.addView(text(title.uppercase(), 13f, Color.WHITE, true))
+            tile.addView(text(section.optString("description", "Módulo da pasta original."), 10f, Color.LTGRAY))
+            gap(tile, 7)
+            val count = section.optInt("count", section.optJSONArray("items")?.length() ?: 0)
+            tile.addView(text(count.toString() + " itens • " + section.optString("status", "revisão de compatibilidade"), 10f, cyan, true))
+            gap(tile, 7)
+            tile.addView(button("ABRIR MÓDULO  →", if (index % 3 == 0) purple else panel2) {
+                pageSectionId = section.optString("id")
+                pageItemIndex = -1
+                render()
+            })
+            root.addView(tile)
+            animateIn(tile, index)
+        }
 
-        val library = card()
-        library.addView(text("BIBLIOTECA IMPORTADA • ZIP ORIGINAL", 14f, cyan, true))
-        library.addView(text("276 arquivos identificados: 78 scripts .sh, 67 documentos .txt, 41 APKs, 8 bibliotecas .so, 14 imagens JPG, 13 PNG, 2 vídeos, 2 arquivos .prop, 1 XAPK, 1 JSON e 1 XML, além de 48 arquivos sem extensão.", 11f, Color.LTGRAY))
-        gap(library, 7)
-        library.addView(text("Pastas organizadas: FPS-Locker, Boost Gaming, ChipOpt, HardwareTweak, GamingTweak, SystemTweaks, ZRAM, RAM++, módulos Brevent, comandos SetEdit, comandos Hayate, otimização manual, otimização suprema, debloat por fabricante e aplicativos auxiliares.", 11f, Color.LTGRAY))
-        gap(library, 7)
-        library.addView(text("STATUS: os arquivos foram inventariados, mas não serão executados cegamente. Há scripts que tentam alterar sysfs/kernel, remover apps, desativar limites térmicos ou usar root/Magisk. Cada recurso precisa ser revisado, adaptado ao fabricante e validado antes de virar botão.", 11f, Color.YELLOW))
-        gap(library, 7)
-        library.addView(button("EXPLORAR CATEGORIAS DO ZIP", panel2) { showLibraryCatalog() })
-        root.addView(library)
-
-        val restore = card()
-        restore.addView(text("RESTAURAÇÃO E SEGURANÇA", 13f, cyan, true))
-        restore.addView(text("Cada ajuste suportado deve guardar o valor anterior e confirmar o retorno do Android. Use restauração para desfazer as alterações registradas.", 11f, Color.LTGRAY))
-        gap(restore, 7)
-        restore.addView(button("RESTAURAR CONFIGURAÇÕES SALVAS", Color.rgb(110, 45, 55)) { confirmRestore() })
-        root.addView(restore)
+        val footer = card()
+        footer.addView(text("RESTAURAÇÃO E SEGURANÇA", 13f, cyan, true))
+        footer.addView(text("As opções antigas genéricas não aparecem mais aqui. A biblioteca importada é referência; cada comando só poderá virar ação depois de auditoria, compatibilidade, backup e confirmação do resultado.", 11f, Color.LTGRAY))
+        gap(footer, 7)
+        footer.addView(button("RESTAURAR AJUSTES SUPORTADOS", Color.rgb(110, 45, 55)) { confirmRestore() })
+        root.addView(footer)
     }
 
-    private fun showLibraryCatalog() {
-        try {
-            val raw = assets.open("library/catalog.json").bufferedReader().use { it.readText() }
-            val root = JSONObject(raw)
-            val sections = root.getJSONArray("sections")
-            val report = StringBuilder()
-            for (i in 0 until sections.length()) {
-                val item = sections.getJSONObject(i)
-                report.append(item.getString("title")).append("\n")
-                report.append("Status: ").append(item.getString("status")).append("\n")
-                val folders = item.getJSONArray("sourceFolders")
-                report.append("Pastas: ")
-                for (j in 0 until folders.length()) {
-                    if (j > 0) report.append(", ")
-                    report.append(folders.getString(j))
-                }
-                report.append("\n")
-                val actions = item.getJSONArray("actions")
-                report.append("Ações portadas/previstas: ")
-                for (j in 0 until actions.length()) {
-                    if (j > 0) report.append(", ")
-                    report.append(actions.getString(j))
-                }
-                report.append("\n")
-                val unsupported = item.getJSONArray("unsupported")
-                if (unsupported.length() > 0) {
-                    report.append("Não universal/suspenso: ")
-                    for (j in 0 until unsupported.length()) {
-                        if (j > 0) report.append(", ")
-                        report.append(unsupported.getString(j))
-                    }
-                    report.append("\n")
-                }
-                report.append("\n")
+    private fun renderSectionPage(root: LinearLayout) {
+        val section = findSection(pageSectionId ?: "") ?: run { pageSectionId = null; render(); return }
+        root.addView(button("← VOLTAR À CENTRAL", panel2) { pageSectionId = null; pageItemIndex = -1; render() })
+        gap(root, 10)
+        root.addView(text(section.optString("title", "Módulo"), 25f, Color.WHITE, true))
+        root.addView(text("MÓDULO INDIVIDUAL • PASTA ORIGINAL", 10f, cyan, true))
+        gap(root, 10)
+
+        val overview = card()
+        overview.addView(text("O QUE ESTA PASTA FAZ", 13f, cyan, true))
+        overview.addView(text(section.optString("description", "Conteúdo importado da pasta original."), 12f, Color.LTGRAY))
+        gap(overview, 10)
+        overview.addView(text("TUTORIAL DE USO", 13f, cyan, true))
+        overview.addView(text(section.optString("tutorial", "Leia os arquivos e confira os requisitos antes de aplicar qualquer ajuste."), 11f, Color.LTGRAY))
+        gap(overview, 10)
+        overview.addView(text("COMPATIBILIDADE", 12f, Color.YELLOW, true))
+        overview.addView(text(section.optString("compatibility", "A compatibilidade depende de fabricante, modelo, versão Android, kernel e permissões. Itens não verificados não serão executados."), 11f, Color.LTGRAY))
+        root.addView(overview)
+
+        val folders = section.optJSONArray("folders")
+        if (folders != null && folders.length() > 0) {
+            root.addView(text("SUBPASTAS DESTE MÓDULO", 14f, Color.WHITE, true))
+            for (i in 0 until folders.length()) {
+                val folder = folders.getJSONObject(i)
+                val sub = card()
+                sub.addView(text(folder.optString("name", "Subpasta"), 13f, Color.WHITE, true))
+                sub.addView(text(folder.optString("description", "Submódulo da pasta original."), 10f, Color.LTGRAY))
+                gap(sub, 6)
+                sub.addView(button("ABRIR SUBPASTA  →", panel2) {
+                    showSubfolderDialog(folder, section)
+                })
+                root.addView(sub)
+                animateIn(sub, i)
             }
-            AlertDialog.Builder(this)
-                .setTitle("Biblioteca RENDID • " + sections.length() + " categorias")
-                .setMessage(report.toString())
-                .setPositiveButton("FECHAR", null)
-                .show()
-        } catch (e: Exception) {
-            Toast.makeText(this, "Não foi possível ler o catálogo: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show()
         }
+
+        val items = section.optJSONArray("items")
+        if (items != null && items.length() > 0) {
+            root.addView(text("ARQUIVOS E OPÇÕES DESTA PASTA", 14f, Color.WHITE, true))
+            for (i in 0 until items.length()) {
+                val item = items.getJSONObject(i)
+                val fileCard = card()
+                fileCard.addView(text(item.optString("name", "Arquivo"), 13f, Color.WHITE, true))
+                fileCard.addView(text(item.optString("type", "Referência") + " • " + item.optString("status", "análise necessária"), 10f, cyan))
+                fileCard.addView(text(item.optString("description", "Arquivo da pasta original."), 10f, Color.LTGRAY))
+                gap(fileCard, 6)
+                fileCard.addView(button("VER EXPLICAÇÃO E TUTORIAL", panel2) {
+                    pageItemIndex = i
+                    render()
+                })
+                root.addView(fileCard)
+                animateIn(fileCard, i)
+            }
+        }
+    }
+
+    private fun renderItemPage(root: LinearLayout) {
+        val section = findSection(pageSectionId ?: "") ?: run { pageSectionId = null; pageItemIndex = -1; render(); return }
+        val items = section.optJSONArray("items") ?: run { pageItemIndex = -1; render(); return }
+        if (pageItemIndex !in 0 until items.length()) { pageItemIndex = -1; render(); return }
+        val item = items.getJSONObject(pageItemIndex)
+        root.addView(button("← VOLTAR AO MÓDULO", panel2) { pageItemIndex = -1; render() })
+        gap(root, 10)
+        root.addView(text(item.optString("name", "Opção"), 24f, Color.WHITE, true))
+        root.addView(text(item.optString("type", "ARQUIVO ORIGINAL").uppercase(), 10f, cyan, true))
+        gap(root, 10)
+
+        val explain = card()
+        explain.addView(text("O QUE É", 13f, cyan, true))
+        explain.addView(text(item.optString("description", "Item importado do arquivo original."), 12f, Color.LTGRAY))
+        gap(explain, 10)
+        explain.addView(text("COMO USAR", 13f, cyan, true))
+        explain.addView(text(item.optString("tutorial", section.optString("tutorial", "Confira a compatibilidade antes de qualquer alteração.")), 11f, Color.LTGRAY))
+        gap(explain, 10)
+        explain.addView(text("REQUISITOS E RISCOS", 13f, Color.YELLOW, true))
+        explain.addView(text(item.optString("requirements", "Pode depender de Shizuku, ADB, root, versão do Android ou suporte específico do fabricante. Não execute sem revisar o conteúdo."), 11f, Color.LTGRAY))
+        gap(explain, 10)
+        explain.addView(text("STATUS NO RENDID", 13f, cyan, true))
+        explain.addView(text(item.optString("status", "Somente referência; não executável."), 11f, Color.LTGRAY))
+        root.addView(explain)
+
+        val source = item.optString("source", "")
+        if (source.isNotBlank()) {
+            val sourceCard = card()
+            sourceCard.addView(text("CONTEÚDO / REFERÊNCIA ORIGINAL", 13f, cyan, true))
+            val body = text(source, 10f, Color.LTGRAY)
+            body.setTextIsSelectable(true)
+            sourceCard.addView(body)
+            root.addView(sourceCard)
+        }
+        val warning = card()
+        warning.addView(text("IMPORTANTE", 12f, Color.YELLOW, true))
+        warning.addView(text("O RENDID não executa automaticamente comandos de terceiros. Um arquivo pode conter chaves inexistentes, comandos exclusivos de uma marca, operações que exigem root ou alterações que podem causar instabilidade. Só será convertido em botão depois de ser auditado e testado.", 11f, Color.LTGRAY))
+        root.addView(warning)
+    }
+
+    private fun showSubfolderDialog(folder: JSONObject, section: JSONObject) {
+        val names = folder.optJSONArray("items")
+        val message = StringBuilder()
+        message.append(folder.optString("description", "Subpasta da coleção original.")).append("\n\n")
+        message.append("TUTORIAL\n").append(folder.optString("tutorial", section.optString("tutorial"))).append("\n\n")
+        if (names != null) {
+            message.append("ARQUIVOS / ITENS\n")
+            for (i in 0 until names.length()) message.append("• ").append(names.optString(i)).append("\n")
+        }
+        AlertDialog.Builder(this).setTitle(folder.optString("name", "Subpasta"))
+            .setMessage(message.toString()).setPositiveButton("ENTENDI", null).show()
+    }
+
+    private fun loadSections(): org.json.JSONArray {
+        val raw = assets.open("library/catalog.json").bufferedReader().use { it.readText() }
+        return JSONObject(raw).getJSONArray("sections")
+    }
+
+    private fun findSection(id: String): JSONObject? {
+        val sections = loadSections()
+        for (i in 0 until sections.length()) {
+            val item = sections.getJSONObject(i)
+            if (item.optString("id") == id) return item
+        }
+        return null
+    }
+
+    private fun animateIn(view: View, index: Int) {
+        view.alpha = 0f
+        view.translationY = dp(14).toFloat()
+        view.animate().alpha(1f).translationY(0f).setStartDelay((index.coerceAtMost(8) * 28).toLong()).setDuration(240).start()
     }
 
     private fun addToggle(parent: LinearLayout, opt: Opt) {
