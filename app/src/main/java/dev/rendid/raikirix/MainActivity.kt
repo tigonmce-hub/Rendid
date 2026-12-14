@@ -325,7 +325,9 @@ class MainActivity : Activity() {
         val icon = when { section.optString("id") == "fps" || item.optString("name").contains("FPS", true) -> "⚡"; section.optString("id") == "gpu" -> "🎮"; section.optString("id") == "cpu" -> "🧠"; section.optString("id") == "ram" -> "💾"; section.optString("id") == "touch" -> "👆"; section.optString("id") == "network" -> "📶"; section.optString("id") == "system" || section.optString("id") == "brand" -> "⚙️"; else -> "🛠️" }
         hero.addView(text(icon, 38f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
         hero.addView(text("VISUALIZAÇÃO DO MÓDULO", 11f, cyan, true).apply { gravity = Gravity.CENTER })
-        val metric = text("60 FPS", 34f, Color.WHITE, true).apply { gravity = Gravity.CENTER }
+        val metricKind = when (section.optString("id")) { "fps" -> "FPS"; "display" -> "Hz"; "cpu" -> "GHz"; "gpu" -> "% GPU"; "ram" -> "% RAM"; "network" -> "ms"; "touch" -> "ms"; else -> "NÍVEL" }
+        val values = when (section.optString("id")) { "cpu" -> intArrayOf(1, 2, 3, 4, 3, 2, 1); "gpu", "ram" -> intArrayOf(20, 40, 60, 80, 60, 40, 20); "network", "touch" -> intArrayOf(8, 16, 24, 32, 24, 16, 8); else -> intArrayOf(60, 90, 120, 144, 120, 90, 60) }
+        val metric = text(values.first().toString() + " " + metricKind, 34f, Color.WHITE, true).apply { gravity = Gravity.CENTER }
         gap(hero, 8); hero.addView(metric)
         hero.addView(text("ANIMAÇÃO DEMONSTRATIVA • NÃO É MEDIÇÃO REAL", 9f, Color.rgb(125, 195, 255), true).apply { gravity = Gravity.CENTER })
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 144; progress = 60; progressTintList = android.content.res.ColorStateList.valueOf(cyan); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.rgb(35, 57, 91)) }
@@ -333,7 +335,7 @@ class MainActivity : Activity() {
         gap(hero, 8); hero.addView(text(item.optString("name", section.optString("title")), 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
         root.addView(hero); hero.alpha = 0f; hero.scaleX = .94f; hero.scaleY = .94f
         hero.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(480).setInterpolator(AccelerateDecelerateInterpolator()).start()
-        val anim = ValueAnimator.ofInt(60, 90, 120, 144, 120, 90, 60).apply { duration = 3200L; repeatCount = ValueAnimator.INFINITE; interpolator = AccelerateDecelerateInterpolator(); addUpdateListener { a -> val value = a.animatedValue as Int; metric.text = "$value FPS"; bar.progress = value } }
+        val anim = ValueAnimator.ofInt(*values).apply { duration = 3200L; repeatCount = ValueAnimator.INFINITE; interpolator = AccelerateDecelerateInterpolator(); addUpdateListener { a -> val value = a.animatedValue as Int; metric.text = value.toString() + " " + metricKind; bar.progress = value.coerceAtMost(144) } }
         anim.start(); hero.tag = anim
     }
 
