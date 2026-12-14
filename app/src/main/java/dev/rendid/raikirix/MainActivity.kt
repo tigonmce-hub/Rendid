@@ -12,6 +12,8 @@ import android.provider.Settings
 import android.net.Uri
 import android.graphics.Color
 import android.graphics.Canvas
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -96,6 +98,7 @@ class MainActivity : Activity() {
     private var pageSectionId: String? = null
     private var pageItemIndex: Int = -1
     private var activeCategory: String = "fps"
+    private val referenceImageCache = HashMap<String, Bitmap>()
 
     private fun render() {
         val root = LinearLayout(this).apply {
@@ -282,6 +285,7 @@ class MainActivity : Activity() {
                         else -> "ANIMAÇÃO E EXPLICAÇÃO INDIVIDUAL"
                     }, 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(11), dp(8), dp(11)); background = shape(Color.rgb(7, 34, 75), 12) }
                     option.addView(preview)
+                    addReferenceImage(option, section.optString("id"))
                     val visual = AnimatedModuleVisual(this, section.optString("id"), name)
                     option.addView(visual, LinearLayout.LayoutParams(-1, dp(142)).apply { topMargin = dp(8); bottomMargin = dp(8) })
                     val pulse = ValueAnimator.ofFloat(.78f, 1f, .78f).apply {
@@ -845,6 +849,43 @@ class MainActivity : Activity() {
         val intent = packageManager.getLaunchIntentForPackage(selectedPackage)
         if (intent == null) Toast.makeText(this, "Não foi possível abrir o jogo.", Toast.LENGTH_LONG).show()
         else startActivity(intent)
+    }
+
+
+    private fun addReferenceImage(container: LinearLayout, sectionId: String) {
+        val url = when (sectionId) {
+            "fps", "display", "yt-fps-locker" -> "https://godotawesome.com/assets/images/articles/godot-44-performance-optimization-60fps.png"
+            "gpu", "yt-chipopt" -> "https://in-exstatic-vivofs.vivo.com/bCy1HLzT9bUXp6Mb/IN-IQOO/threadResource/20251016/720b522b68e34e599278fdc41d3afe66_w1024_h1024.png"
+            "cpu", "ram", "system" -> "https://aidaskins.com/cdn/shop/products/aida64-skin-neon-blue-hud-1920x1080-636084_1194x673.png?v=1693103907"
+            else -> "https://p3-ofp.static.pub/ShareResource/tablets/tablets-brand/0509/0509-feature/popup/06-gaming-01.jpg"
+        }
+        val image = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = shape(Color.rgb(5,25,55), 14)
+            clipToOutline = true
+            contentDescription = "Imagem ilustrativa da sessão " + sectionId
+        }
+        container.addView(image, LinearLayout.LayoutParams(-1, dp(112)).apply { topMargin = dp(8) })
+        synchronized(referenceImageCache) {
+            val cached = referenceImageCache[url]
+            if (cached != null) { image.setImageBitmap(cached); return }
+        }
+        Thread {
+            try {
+                val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 7000
+                connection.readTimeout = 7000
+                connection.instanceFollowRedirects = true
+                connection.setRequestProperty("User-Agent", "RENDID-Android")
+                connection.connect()
+                val bitmap = connection.inputStream.use { BitmapFactory.decodeStream(it) }
+                connection.disconnect()
+                if (bitmap != null) {
+                    synchronized(referenceImageCache) { referenceImageCache[url] = bitmap }
+                    runOnUiThread { if (image.isAttachedToWindow) image.setImageBitmap(bitmap) }
+                }
+            } catch (_: Exception) { }
+        }.start()
     }
 
     private inner class AnimatedModuleVisual(context: android.content.Context, private val sectionId: String, private val itemName: String) : View(context) {
