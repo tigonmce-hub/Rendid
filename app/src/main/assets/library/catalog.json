@@ -1,0 +1,203 @@
+{
+  "sourceArchive": "信靠上帝 ⚙️.zip",
+  "inventory": {
+    "totalEntries": 276,
+    "shellScripts": 78,
+    "textDocuments": 67,
+    "apkFiles": 41,
+    "sharedLibraries": 8,
+    "jpg": 14,
+    "png": 13,
+    "videos": 2,
+    "propFiles": 2,
+    "xapk": 1,
+    "json": 1,
+    "xml": 1,
+    "extensionless": 48
+  },
+  "sections": [
+    {
+      "id": "fps",
+      "title": "FPS e Game Mode",
+      "sourceFolders": [
+        "FPS-Locker",
+        "FORÇAR REFRESH RATE",
+        "OTIMIZAÇÃO FULL FPS +",
+        "OTIMIZAÇÃO DE FPS"
+      ],
+      "status": "review_required",
+      "actions": [
+        "android_game_mode",
+        "game_overlay_downscale"
+      ],
+      "unsupported": [
+        "force_fps",
+        "unlock_fps_without_oem_support"
+      ]
+    },
+    {
+      "id": "gpu",
+      "title": "GPU e renderização",
+      "sourceFolders": [
+        "CHIPOPT",
+        "HardwareTweak",
+        "ATIVAR VULKAN",
+        "melhorar gpu"
+      ],
+      "status": "review_required",
+      "actions": [
+        "read_gl_renderer",
+        "read_vulkan_support",
+        "angle_per_package_if_supported"
+      ],
+      "unsupported": [
+        "gpu_overclock",
+        "force_vulkan_for_third_party_game",
+        "disable_thermal_limits"
+      ]
+    },
+    {
+      "id": "cpu",
+      "title": "CPU e desempenho",
+      "sourceFolders": [
+        "melhorar cpu",
+        "BOOST_GAMING",
+        "GamingTweak",
+        "fast_mode"
+      ],
+      "status": "review_required",
+      "actions": [
+        "read_device_soc",
+        "read_cpu_frequency_when_readable"
+      ],
+      "unsupported": [
+        "cpu_overclock_without_kernel_support",
+        "force_governor_without_device_support"
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "RAM e ZRAM",
+      "sourceFolders": [
+        "RAM++",
+        "ZRAM_MEX",
+        "COMANDO EXTREME RAM CLEAN"
+      ],
+      "status": "review_required",
+      "actions": [
+        "read_memory_info"
+      ],
+      "unsupported": [
+        "arbitrary_zram_resize_without_platform_support",
+        "kill_system_processes"
+      ]
+    },
+    {
+      "id": "touch",
+      "title": "Toque e mira",
+      "sourceFolders": [
+        "TouchIosLite",
+        "touch",
+        "mira clean",
+        "RETIRAR DELAY DO TOUCH"
+      ],
+      "status": "review_required",
+      "actions": [
+        "system_haptic_toggle",
+        "android_animation_scale"
+      ],
+      "unsupported": [
+        "game_aim_assist",
+        "inject_touch_events",
+        "universal_touch_latency_tweak"
+      ]
+    },
+    {
+      "id": "network",
+      "title": "Rede e latência",
+      "sourceFolders": [
+        "PB_LATENCY",
+        "Net_Boost",
+        "COMANDOS HAYATE BREVENT"
+      ],
+      "status": "review_required",
+      "actions": [
+        "private_dns_with_restore"
+      ],
+      "unsupported": [
+        "universal_ping_reduction",
+        "kernel_tcp_tuning_without_validation"
+      ]
+    },
+    {
+      "id": "system",
+      "title": "Sistema e bateria",
+      "sourceFolders": [
+        "SystemTweaks",
+        "GmsDoze",
+        "THERDOGS",
+        "MÉTODO DARK ENERGY"
+      ],
+      "status": "review_required",
+      "actions": [
+        "haptic_toggle",
+        "sound_effect_toggle",
+        "rotation_toggle",
+        "background_appops_per_package"
+      ],
+      "unsupported": [
+        "disable_thermal_throttling",
+        "bulk_debloat_without_review"
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "Fabricantes",
+      "sourceFolders": [
+        "CONFIGURAÇÃO POR MARCA",
+        "XIAOMI",
+        "SAMSUNG",
+        "MOTOROLA",
+        "CHIPOPT"
+      ],
+      "status": "device_gated",
+      "actions": [
+        "detect_manufacturer_and_soc"
+      ],
+      "unsupported": [
+        "cross_brand_command_reuse"
+      ]
+    },
+    {
+      "id": "brevent",
+      "title": "Brevent e Shizuku",
+      "sourceFolders": [
+        "MÓDULOS BREVENT",
+        "Apps via Shizuku",
+        "COMANDOS SETEDIT"
+      ],
+      "status": "review_required",
+      "actions": [
+        "shizuku_permission_and_shell_service"
+      ],
+      "unsupported": [
+        "execute_unreviewed_scripts"
+      ]
+    },
+    {
+      "id": "apps",
+      "title": "Aplicativos e utilitários",
+      "sourceFolders": [
+        "TODOS APPS",
+        "APPS PARA MELHOR DESEMPENHO",
+        "APPS OVERCLOCK"
+      ],
+      "status": "catalog_only",
+      "actions": [],
+      "unsupported": [
+        "install_unverified_apks_automatically"
+      ]
+    }
+  ],
+  "safety": "Scripts e binários de terceiros são catalogados, nunca executados automaticamente. Cada comando precisa de revisão, detecção de compatibilidade, captura do estado anterior, verificação do resultado e restauração."
+}
