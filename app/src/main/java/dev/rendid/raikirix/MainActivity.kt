@@ -11,6 +11,9 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 import android.net.Uri
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -165,10 +168,6 @@ class MainActivity : Activity() {
     private data class HomeCategory(val id: String, val label: String, val sectionIds: Set<String>, val icon: String)
 
     private fun renderHome(root: LinearLayout) {
-        root.addView(text("RENDID", 30f, Color.WHITE, true))
-        root.addView(text("PERFORMANCE CENTER  /  CENTRAL DE MÓDULOS", 10f, cyan, true))
-        gap(root, 10)
-
         val status = card()
         status.addView(text(if (ready()) "● SHIZUKU CONECTADO" else "● SHIZUKU NÃO AUTORIZADO", 12f, if (ready()) cyan else Color.YELLOW, true))
         status.addView(text(if (Shizuku.pingBinder()) "Serviço detectado • pronto para funções compatíveis" else "Inicie o Shizuku para liberar as ações compatíveis.", 10f, Color.LTGRAY))
@@ -213,6 +212,12 @@ class MainActivity : Activity() {
         navScroll.addView(navRow)
         navShell.addView(navScroll)
         root.addView(navShell)
+
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(8), dp(4), dp(12)) }
+        brand.addView(text("RENDID", 32f, Color.WHITE, true))
+        brand.addView(text("PERFORMANCE CENTER  /  CENTRAL DE MÓDULOS", 10f, cyan, true))
+        root.addView(brand)
+        animateIn(brand, 0)
 
         val selectedCategory = categories.firstOrNull { it.id == activeCategory } ?: categories.first()
         val sections = loadSections()
@@ -277,6 +282,8 @@ class MainActivity : Activity() {
                         else -> "ANIMAÇÃO E EXPLICAÇÃO INDIVIDUAL"
                     }, 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(11), dp(8), dp(11)); background = shape(Color.rgb(7, 34, 75), 12) }
                     option.addView(preview)
+                    val visual = AnimatedModuleVisual(this, section.optString("id"), name)
+                    option.addView(visual, LinearLayout.LayoutParams(-1, dp(142)).apply { topMargin = dp(8); bottomMargin = dp(8) })
                     val pulse = ValueAnimator.ofFloat(.78f, 1f, .78f).apply {
                         duration = 1700L; repeatCount = ValueAnimator.INFINITE
                         addUpdateListener { a -> preview.alpha = a.animatedValue as Float }
@@ -839,4 +846,65 @@ class MainActivity : Activity() {
         if (intent == null) Toast.makeText(this, "Não foi possível abrir o jogo.", Toast.LENGTH_LONG).show()
         else startActivity(intent)
     }
+
+    private inner class AnimatedModuleVisual(context: android.content.Context, private val sectionId: String, private val itemName: String) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var phase = 0f
+        private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 2600L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { phase = it.animatedValue as Float; invalidate() }
+        }
+        init { animator.start(); setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        override fun onDetachedFromWindow() { animator.cancel(); super.onDetachedFromWindow() }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.LinearGradient(0f, 0f, w, h, intArrayOf(Color.rgb(5,20,48), Color.rgb(8,48,100), Color.rgb(12,22,55)), null, android.graphics.Shader.TileMode.CLAMP)
+            }
+            canvas.drawRoundRect(RectF(0f,0f,w,h), dp(16).toFloat(), dp(16).toFloat(), bgPaint)
+            val cx = w * .28f; val cy = h * .5f; val radius = h * .34f
+            paint.shader = null; paint.style = Paint.Style.STROKE; paint.strokeWidth = dp(3).toFloat()
+            paint.color = Color.rgb(25,75,125); canvas.drawCircle(cx,cy,radius,paint)
+            paint.color = Color.rgb(30,190,255); paint.strokeCap = Paint.Cap.ROUND
+            val sweep = 210f + 130f * phase
+            canvas.drawArc(RectF(cx-radius,cy-radius,cx+radius,cy+radius), -90f, sweep, false, paint)
+            paint.color = Color.argb(65,60,215,255); paint.strokeWidth = dp(9).toFloat()
+            canvas.drawArc(RectF(cx-radius,cy-radius,cx+radius,cy+radius), -90f, sweep, false, paint)
+            paint.style = Paint.Style.FILL; paint.color = Color.WHITE; paint.textAlign = Paint.Align.CENTER; paint.textSize = dp(19).toFloat(); paint.typeface = Typeface.DEFAULT_BOLD
+            val centerText = when(sectionId) {
+                "fps","display" -> listOf("60","90","120","144")[(phase*4).toInt().coerceIn(0,3)]
+                "gpu" -> "GPU"; "cpu" -> "CPU"; "ram" -> "RAM"; "network" -> "PING"; "touch" -> "TOUCH"; else -> "BOOST"
+            }
+            canvas.drawText(centerText,cx,cy+dp(6),paint)
+            paint.textAlign = Paint.Align.LEFT; paint.textSize = dp(9).toFloat(); paint.color = Color.rgb(130,210,255)
+            canvas.drawText("ANIMAÇÃO • DEMONSTRAÇÃO", w*.53f, h*.25f, paint)
+            val labels = when(sectionId) {
+                "fps","display" -> arrayOf("FRAME RATE","REFRESH","FRAME TIME")
+                "gpu" -> arrayOf("RENDER","VULKAN / GL","GPU LOAD")
+                "cpu" -> arrayOf("CLOCK","NÚCLEOS","SCHEDULER")
+                "ram" -> arrayOf("MEMÓRIA","ZRAM","CACHE")
+                "network" -> arrayOf("LATÊNCIA","REDE","ESTABILIDADE")
+                "touch" -> arrayOf("RESPOSTA","TOQUE","ENTRADA")
+                else -> arrayOf("MÓDULO","COMPATIBILIDADE","CONTROLE")
+            }
+            val left = w*.53f; val right = w*.94f; val barW = right-left
+            for (i in 0..2) {
+                val y = h*.39f + i*h*.19f
+                paint.color = Color.rgb(155,190,220); paint.textSize = dp(8).toFloat(); paint.typeface = Typeface.DEFAULT
+                canvas.drawText(labels[i],left,y,paint)
+                paint.color = Color.rgb(20,55,95)
+                canvas.drawRoundRect(RectF(left,y+dp(5),right,y+dp(10)),dp(5).toFloat(),dp(5).toFloat(),paint)
+                paint.color = Color.rgb(35,185,255)
+                val fraction = (.35f + .6f * ((phase + i*.23f)%1f)).coerceIn(.1f,1f)
+                canvas.drawRoundRect(RectF(left,y+dp(5),left+barW*fraction,y+dp(10)),dp(5).toFloat(),dp(5).toFloat(),paint)
+            }
+            paint.color = Color.argb((100+100*phase).toInt().coerceIn(0,200),65,190,255)
+            canvas.drawCircle(w*.94f,h*.12f,dp(3).toFloat(),paint)
+        }
+    }
+
 }
