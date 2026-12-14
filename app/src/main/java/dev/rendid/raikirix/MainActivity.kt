@@ -92,6 +92,7 @@ class MainActivity : Activity() {
 
     private var pageSectionId: String? = null
     private var pageItemIndex: Int = -1
+    private var activeCategory: String = "fps"
 
     private fun render() {
         val root = LinearLayout(this).apply {
@@ -161,16 +162,18 @@ class MainActivity : Activity() {
         root.addView(safety)
     }
 
+    private data class HomeCategory(val id: String, val label: String, val sectionIds: Set<String>, val icon: String)
+
     private fun renderHome(root: LinearLayout) {
         root.addView(text("RENDID", 30f, Color.WHITE, true))
-        root.addView(text("PERFORMANCE CENTER  /  MÓDULOS", 10f, cyan, true))
-        gap(root, 12)
+        root.addView(text("PERFORMANCE CENTER  /  CENTRAL DE MÓDULOS", 10f, cyan, true))
+        gap(root, 10)
 
         val status = card()
-        status.addView(text(if (ready()) "● SHIZUKU CONECTADO" else "● SHIZUKU NÃO AUTORIZADO", 13f, if (ready()) cyan else Color.YELLOW, true))
-        status.addView(text("Conexão: " + (if (Shizuku.pingBinder()) "serviço detectado" else "serviço não detectado") + "\nJogo selecionado: " + selectedLabel, 11f, Color.LTGRAY))
-        gap(status, 8)
-        status.addView(button(if (ready()) "ATUALIZAR CONEXÃO" else "CONECTAR / AUTORIZAR", purple) {
+        status.addView(text(if (ready()) "● SHIZUKU CONECTADO" else "● SHIZUKU NÃO AUTORIZADO", 12f, if (ready()) cyan else Color.YELLOW, true))
+        status.addView(text(if (Shizuku.pingBinder()) "Serviço detectado • pronto para funções compatíveis" else "Inicie o Shizuku para liberar as ações compatíveis.", 10f, Color.LTGRAY))
+        gap(status, 7)
+        status.addView(button(if (ready()) "ATUALIZAR CONEXÃO" else "CONECTAR SHIZUKU", purple) {
             if (!Shizuku.pingBinder()) {
                 val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
                 if (launch != null) startActivity(launch) else Toast.makeText(this, "Instale e inicie o Shizuku.", Toast.LENGTH_LONG).show()
@@ -180,80 +183,124 @@ class MainActivity : Activity() {
         })
         root.addView(status)
 
-        val game = card()
-        game.addView(text("JOGO ALVO", 12f, cyan, true))
-        game.addView(text(selectedLabel, 18f, Color.WHITE, true))
-        game.addView(text(if (selectedPackage.isBlank()) "Escolha um aplicativo para liberar funções por jogo." else selectedPackage, 10f, Color.LTGRAY))
-        gap(game, 8)
-        game.addView(button("ESCOLHER JOGO / APLICATIVO", panel2) { chooseGame() })
-        if (selectedPackage.isNotBlank()) {
-            gap(game, 6)
-            game.addView(button("ABRIR JOGO", panel2) { launchSelected() })
-        }
-        root.addView(game)
+        val categories = listOf(
+            HomeCategory("fps", "FPS", setOf("fps", "presets", "yt-fps-locker"), "⚡"),
+            HomeCategory("display", "TELA", setOf("display"), "▣"),
+            HomeCategory("render", "RENDER", setOf("gpu", "yt-chipopt", "yt-hardwaretweak"), "◈"),
+            HomeCategory("cpu", "CPU", setOf("cpu", "yt-boost", "yt-gamingtweak", "yt-fast-mode"), "⌁"),
+            HomeCategory("ram", "RAM", setOf("ram", "yt-ram-plus", "yt-zram-mex"), "▤"),
+            HomeCategory("touch", "TOUCH", setOf("touch", "yt-aim", "yt-touch-ios"), "✣"),
+            HomeCategory("network", "REDE", setOf("network", "yt-nrspeed", "yt-pb-latency"), "⌁"),
+            HomeCategory("settings", "CONFIG.", setOf("settings", "system", "brand", "setedit", "brevent", "hayate"), "⚙"),
+            HomeCategory("others", "OUTROS", setOf("debloat", "manual", "supreme", "apps", "top7", "modular", "youtubers", "darkenergy", "debloat-app", "tools", "yt-disable-limit", "yt-game-dashboard", "yt-gaming-script", "yt-gmsdoze", "yt-limited-performance", "yt-brevent-modules", "yt-qboost", "yt-strike-boost", "yt-system-tweaks", "yt-therdogs"), "✦")
+        )
 
-        val device = DeviceDiagnostics.collect(this)
-        val diagnostic = card()
-        diagnostic.addView(text("DIAGNÓSTICO DO DISPOSITIVO", 13f, cyan, true))
-        diagnostic.addView(text(device.manufacturer + " " + device.model + "  •  " + device.soc, 14f, Color.WHITE, true))
-        diagnostic.addView(text("Android " + device.android + " (API " + device.sdk + ") • RAM " + device.ramGb + "\nGPU: " + device.glRenderer + "\n" + device.glVersion + "\n" + device.vulkan + "\nTela: " + device.maxHz + " • Térmica: " + device.thermal, 11f, Color.LTGRAY))
-        gap(diagnostic, 8)
-        diagnostic.addView(button("EXECUTAR TESTE DE COMPATIBILIDADE", panel2) { runHardwareTests() })
-        root.addView(diagnostic)
-
-        val quick = card()
-        quick.addView(text("ATALHOS DO DISPOSITIVO", 13f, cyan, true))
-        quick.addView(text("Ações verificáveis que não dependem de scripts importados.", 10f, Color.LTGRAY))
-        gap(quick, 7)
-        quick.addView(button("GAME MODE • PERFORMANCE", purple) { setGameMode("performance") })
-        gap(quick, 5)
-        quick.addView(button("GAME MODE • PADRÃO / RESTAURAR", panel2) { setGameMode("standard") })
-        gap(quick, 5)
-        quick.addView(button("PAPELÃO EXTREMO • DOWNSCALE SUPORTADO", panel2) { setPaperMode(true) })
-        gap(quick, 5)
-        quick.addView(button("RESTAURAR DOWNSCALE", panel2) { setPaperMode(false) })
-        gap(quick, 5)
-        quick.addView(button("ANGLE PARA O JOGO SELECIONADO", panel2) {
-            setAngle(!prefs.getBoolean("angle_" + selectedPackage, false))
-        })
-        gap(quick, 5)
-        quick.addView(button("SOLICITAR TAXA MÁXIMA DA TELA", panel2) { setMaxHz(true) })
-        gap(quick, 5)
-        quick.addView(button("RESTAURAR TAXA DA TELA", panel2) { setMaxHz(false) })
-        root.addView(quick)
-
-        val heading = card()
-        heading.addView(text("BIBLIOTECA DE OTIMIZAÇÃO", 17f, Color.WHITE, true))
-        heading.addView(text("Cada pasta abaixo abre uma página própria. Dentro dela ficam as subpastas, arquivos, explicação e tutorial de uso.", 11f, Color.LTGRAY))
-        gap(heading, 6)
-        heading.addView(text("276 arquivos catalogados • 78 scripts • 67 documentos • 41 APKs • 8 bibliotecas nativas • imagens, vídeos e configurações", 10f, cyan, true))
-        root.addView(heading)
-
-        val sections = loadSections()
-        for (index in 0 until sections.length()) {
-            val section = sections.getJSONObject(index)
-            val tile = card()
-            val title = section.optString("title", "Módulo")
-            tile.addView(text(title.uppercase(), 13f, Color.WHITE, true))
-            tile.addView(text(section.optString("description", "Módulo da pasta original."), 10f, Color.LTGRAY))
-            gap(tile, 7)
-            val count = section.optInt("count", section.optJSONArray("items")?.length() ?: 0)
-            tile.addView(text(count.toString() + " itens • " + section.optString("status", "revisão de compatibilidade"), 10f, cyan, true))
-            gap(tile, 7)
-            tile.addView(button("ABRIR MÓDULO  →", if (index % 3 == 0) purple else panel2) {
-                pageSectionId = section.optString("id")
-                pageItemIndex = -1
+        val navShell = card()
+        navShell.addView(text("ESCOLHA UMA SESSÃO", 11f, cyan, true))
+        gap(navShell, 7)
+        val navScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val navRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        categories.forEach { category ->
+            val selected = activeCategory == category.id
+            val tab = button(category.icon + "  " + category.label, if (selected) Color.rgb(0, 105, 210) else panel2) {
+                activeCategory = category.id
                 render()
-            })
-            root.addView(tile)
-            animateIn(tile, index)
+            }
+            val lp = LinearLayout.LayoutParams(-2, dp(44)).apply { rightMargin = dp(7) }
+            navRow.addView(tab, lp)
+            if (selected) tab.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(0, 130, 255), Color.rgb(28, 65, 160))).apply { cornerRadius = dp(14).toFloat(); setStroke(dp(2), Color.rgb(90, 205, 255)) }
+        }
+        navScroll.addView(navRow)
+        navShell.addView(navScroll)
+        root.addView(navShell)
+
+        val selectedCategory = categories.firstOrNull { it.id == activeCategory } ?: categories.first()
+        val sections = loadSections()
+        val matching = ArrayList<JSONObject>()
+        for (i in 0 until sections.length()) {
+            val section = sections.getJSONObject(i)
+            if (selectedCategory.sectionIds.contains(section.optString("id"))) matching.add(section)
         }
 
+        val hero = card()
+        hero.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(4, 32, 78), Color.rgb(10, 19, 48), Color.rgb(20, 35, 76))).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), Color.rgb(30, 145, 255)) }
+        hero.addView(text(selectedCategory.icon + "  " + selectedCategory.label, 24f, Color.WHITE, true).apply { gravity = Gravity.CENTER })
+        hero.addView(text("SESSÃO DE " + selectedCategory.label, 12f, cyan, true).apply { gravity = Gravity.CENTER })
+        hero.addView(text("Os módulos ficam nesta sessão. As opções aparecem logo abaixo, cada uma com sua própria explicação, tutorial e visual animado.", 11f, Color.rgb(185, 215, 255)).apply { gravity = Gravity.CENTER })
+        root.addView(hero)
+        animateIn(hero, 0)
+
+        if (matching.isEmpty()) {
+            root.addView(text("Nenhum módulo cadastrado nesta sessão.", 12f, Color.LTGRAY))
+        }
+        matching.forEachIndexed { index, section ->
+            val module = card()
+            module.addView(text("MÓDULO  " + (index + 1).toString().padStart(2, '0'), 10f, cyan, true))
+            module.addView(text(section.optString("title", "Módulo"), 17f, Color.WHITE, true))
+            module.addView(text(section.optString("description", "Módulo da biblioteca original."), 11f, Color.LTGRAY))
+            gap(module, 7)
+            val items = section.optJSONArray("items")
+            val folders = section.optJSONArray("folders")
+            module.addView(text((items?.length() ?: 0).toString() + " opções • " + (folders?.length() ?: 0) + " subpastas", 10f, cyan, true))
+            gap(module, 8)
+            module.addView(button("ABRIR DETALHES DO MÓDULO  →", panel2) {
+                pageSectionId = section.optString("id"); pageItemIndex = -1; render()
+            })
+            root.addView(module)
+            animateIn(module, index)
+
+            if (items != null && items.length() > 0) {
+                root.addView(text("OPÇÕES DESTE MÓDULO", 11f, cyan, true))
+                for (itemIndex in 0 until items.length()) {
+                    val item = items.getJSONObject(itemIndex)
+                    val option = card()
+                    val name = item.optString("name", "Opção")
+                    val kind = when {
+                        name.contains("FPS", true) -> "⚡ FPS"
+                        name.contains("Vulkan", true) || name.contains("GPU", true) || section.optString("id") == "gpu" -> "◈ RENDER"
+                        section.optString("id") == "display" || name.contains("refresh", true) -> "▣ TELA"
+                        section.optString("id") == "cpu" -> "⌁ CPU"
+                        section.optString("id") == "ram" -> "▤ RAM"
+                        section.optString("id") == "touch" -> "✣ TOUCH"
+                        else -> selectedCategory.icon + " " + selectedCategory.label
+                    }
+                    option.addView(text(kind, 10f, cyan, true))
+                    option.addView(text(name, 14f, Color.WHITE, true))
+                    option.addView(text(item.optString("description", "Ver detalhes desta opção."), 10f, Color.LTGRAY))
+                    gap(option, 7)
+                    val preview = text(when {
+                        name.contains("FPS", true) -> "60  →  90  →  120  →  144 FPS"
+                        section.optString("id") == "display" -> "60 Hz  →  90 Hz  →  120 Hz"
+                        section.optString("id") == "gpu" -> "GPU  •  OPENGL  •  VULKAN"
+                        section.optString("id") == "cpu" -> "CPU  •  CLOCK  •  SCHEDULER"
+                        section.optString("id") == "ram" -> "RAM  •  ZRAM  •  MEMÓRIA"
+                        else -> "ANIMAÇÃO E EXPLICAÇÃO INDIVIDUAL"
+                    }, 12f, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(11), dp(8), dp(11)); background = shape(Color.rgb(7, 34, 75), 12) }
+                    option.addView(preview)
+                    val pulse = ValueAnimator.ofFloat(.78f, 1f, .78f).apply {
+                        duration = 1700L; repeatCount = ValueAnimator.INFINITE
+                        addUpdateListener { a -> preview.alpha = a.animatedValue as Float }
+                    }
+                    pulse.start(); option.tag = pulse
+                    gap(option, 7)
+                    option.addView(button("ABRIR OPÇÃO  →", if (itemIndex % 2 == 0) purple else panel2) {
+                        pageSectionId = section.optString("id"); pageItemIndex = itemIndex; render()
+                    })
+                    root.addView(option)
+                    animateIn(option, itemIndex + index)
+                }
+            }
+            if (folders != null && folders.length() > 0) {
+                val folderButton = button("VER " + folders.length() + " SUBPASTAS / MÓDULOS", panel2) {
+                    pageSectionId = section.optString("id"); pageItemIndex = -1; render()
+                }
+                root.addView(folderButton)
+                animateIn(folderButton, index)
+            }
+        }
         val footer = card()
-        footer.addView(text("RESTAURAÇÃO E SEGURANÇA", 13f, cyan, true))
-        footer.addView(text("As opções antigas genéricas não aparecem mais aqui. A biblioteca importada é referência; cada comando só poderá virar ação depois de auditoria, compatibilidade, backup e confirmação do resultado.", 11f, Color.LTGRAY))
-        gap(footer, 7)
-        footer.addView(button("RESTAURAR AJUSTES SUPORTADOS", Color.rgb(110, 45, 55)) { confirmRestore() })
+        footer.addView(text("AÇÕES PROTEGIDAS", 12f, cyan, true))
+        footer.addView(text("Cada opção só executa ações compatíveis e verificadas. Animações e valores ilustrativos são demonstrações visuais, não medições reais nem promessa de desbloqueio de FPS.", 10f, Color.LTGRAY))
         root.addView(footer)
     }
 
