@@ -183,8 +183,6 @@ class MainActivity : Activity() {
                 try { Shizuku.requestPermission(1) } catch (e: Exception) { Toast.makeText(this, e.message ?: "Erro", Toast.LENGTH_LONG).show() }
             } else Toast.makeText(this, "Shizuku autorizado.", Toast.LENGTH_SHORT).show()
         })
-        root.addView(status)
-
         val categories = listOf(
             HomeCategory("fps", "FPS", setOf("fps", "presets", "yt-fps-locker"), "⚡"),
             HomeCategory("display", "TELA", setOf("display"), "▣"),
@@ -221,6 +219,7 @@ class MainActivity : Activity() {
         brand.addView(text("PERFORMANCE CENTER  /  CENTRAL DE MÓDULOS", 10f, cyan, true))
         root.addView(brand)
         animateIn(brand, 0)
+        root.addView(status)
 
         val selectedCategory = categories.firstOrNull { it.id == activeCategory } ?: categories.first()
         val sections = loadSections()
