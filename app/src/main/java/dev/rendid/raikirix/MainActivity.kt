@@ -364,6 +364,39 @@ class MainActivity : Activity() {
         explain.addView(text(item.optString("status", "Somente referência; não executável."), 11f, Color.LTGRAY))
         root.addView(explain)
 
+        when (item.optString("action")) {
+            "refresh_max" -> {
+                val actions = card()
+                actions.addView(text("CONTROLE DE TELA", 12f, cyan, true))
+                actions.addView(button("SOLICITAR TAXA MÁXIMA", purple) { setMaxHz(true) })
+                gap(actions, 6)
+                actions.addView(button("RESTAURAR TAXA ANTERIOR", panel2) { setMaxHz(false) })
+                root.addView(actions)
+            }
+            "paper_mode" -> {
+                val actions = card()
+                actions.addView(text("PERFIL POR JOGO", 12f, cyan, true))
+                actions.addView(button("APLICAR PAPELÃO", purple) { setPaperMode(true) })
+                gap(actions, 6)
+                actions.addView(button("RESTAURAR RESOLUÇÃO", panel2) { setPaperMode(false) })
+                root.addView(actions)
+            }
+            "game_mode" -> {
+                val actions = card()
+                actions.addView(text("MODO DE JOGO", 12f, cyan, true))
+                actions.addView(button("APLICAR PERFORMANCE", purple) { setGameMode("performance") })
+                gap(actions, 6)
+                actions.addView(button("VOLTAR AO PADRÃO", panel2) { setGameMode("standard") })
+                root.addView(actions)
+            }
+            "angle" -> {
+                val actions = card()
+                actions.addView(text("DRIVER GRÁFICO", 12f, cyan, true))
+                actions.addView(button("ALTERNAR ANGLE PARA ESTE JOGO", purple) { setAngle(!prefs.getBoolean("angle_" + selectedPackage, false)) })
+                root.addView(actions)
+            }
+        }
+
         val source = item.optString("source", "")
         if (source.isNotBlank()) {
             val sourceCard = card()
