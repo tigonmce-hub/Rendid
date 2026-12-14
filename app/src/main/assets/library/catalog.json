@@ -1,203 +1,1423 @@
 {
+  "schemaVersion": 3,
   "sourceArchive": "信靠上帝 ⚙️.zip",
+  "totalFiles": 276,
   "inventory": {
-    "totalEntries": 276,
     "shellScripts": 78,
     "textDocuments": 67,
     "apkFiles": 41,
     "sharedLibraries": 8,
-    "jpg": 14,
-    "png": 13,
+    "images": 27,
     "videos": 2,
-    "propFiles": 2,
-    "xapk": 1,
-    "json": 1,
-    "xml": 1,
-    "extensionless": 48
+    "other": 61
   },
+  "safety": "Conteúdo original catalogado por módulo. Nenhum script, APK ou binário é executado automaticamente. Cada ação precisa de auditoria, compatibilidade, snapshot, verificação e restauração.",
   "sections": [
     {
       "id": "fps",
-      "title": "FPS e Game Mode",
+      "title": "FPS Locker e taxa de atualização",
+      "count": 21,
+      "description": "Ferramentas e comandos voltados a FPS, taxa de atualização e perfis de jogo. O FPS real depende do limite do jogo, tela, driver e Game Mode do fabricante.",
+      "tutorial": "1. Selecione o jogo correto. 2. Consulte a taxa máxima do painel. 3. Use Game Mode ou configurações oficiais quando suportadas. 4. Reinicie o jogo e confira o FPS real. Não existe desbloqueio universal de FPS por comando.",
+      "compatibility": "Requer jogo compatível e suporte do Android/OEM. Scripts de injeção de FPS ficam bloqueados até auditoria.",
       "sourceFolders": [
         "FPS-Locker",
         "FORÇAR REFRESH RATE",
+        "OTIMIZAÇÃO DE FPS",
         "OTIMIZAÇÃO FULL FPS +",
-        "OTIMIZAÇÃO DE FPS"
+        "ULTRA FPS BREVENT / FPS_INJECTOR"
       ],
-      "status": "review_required",
-      "actions": [
-        "android_game_mode",
-        "game_overlay_downscale"
+      "folders": [
+        {
+          "name": "FPS-Locker",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "FORÇAR REFRESH RATE",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DE FPS",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO FULL FPS +",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "ULTRA FPS BREVENT / FPS_INJECTOR",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "force_fps",
-        "unlock_fps_without_oem_support"
+      "items": [
+        {
+          "name": "120FPS.sh / 144FPS.sh / 240FPS.sh",
+          "type": "Shell script",
+          "description": "Scripts que tentam aplicar perfis de FPS em jogos. O nome do arquivo não prova que o jogo aceita esse limite.",
+          "tutorial": "Não executar pelo RENDID. Primeiro identifique pacotes, arquivos alterados e requisitos de root; compare com a taxa suportada pelo painel e pelo jogo.",
+          "requirements": "Pode exigir root, arquivos específicos do jogo e suporte do fabricante. Não garante FPS.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "Max Refresh Rate.apk",
+          "type": "APK",
+          "description": "Utilitário de terceiros para solicitar taxa de atualização máxima.",
+          "tutorial": "Consulte a versão e a origem antes de instalar. Compare a taxa solicitada com os modos reais do display.",
+          "requirements": "APK externo não verificado; instalação manual somente após validação.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "gpu",
-      "title": "GPU e renderização",
+      "title": "GPU, CHIPOPT e renderização",
+      "count": 19,
+      "description": "Coleção de ajustes gráficos, detecção de GPU, renderização e comandos de chipset.",
+      "tutorial": "1. Leia GPU, renderer OpenGL ES e suporte Vulkan. 2. Verifique fabricante e SoC. 3. Altere apenas opções expostas pelo Android. 4. Teste estabilidade e temperatura. Não force Vulkan nem desative proteções térmicas.",
+      "compatibility": "ANGLE e Vulkan dependem do driver e do aplicativo. Overclock e gravações em sysfs não são universais.",
       "sourceFolders": [
         "CHIPOPT",
         "HardwareTweak",
         "ATIVAR VULKAN",
-        "melhorar gpu"
+        "melhorar gpu",
+        "GPU presets"
       ],
-      "status": "review_required",
-      "actions": [
-        "read_gl_renderer",
-        "read_vulkan_support",
-        "angle_per_package_if_supported"
+      "folders": [
+        {
+          "name": "CHIPOPT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "HardwareTweak",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "ATIVAR VULKAN",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "melhorar gpu",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GPU presets",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "gpu_overclock",
-        "force_vulkan_for_third_party_game",
-        "disable_thermal_limits"
+      "items": [
+        {
+          "name": "ATIVAR VULKAN.txt",
+          "type": "Documento",
+          "description": "Sugere alterar propriedades de renderização para Skia Vulkan.",
+          "tutorial": "As propriedades descritas são experimentais e podem ser ignoradas pela ROM. Compare interface, consumo e estabilidade; reinicie para desfazer propriedades temporárias.",
+          "requirements": "Não força Vulkan dentro de jogos. Compatibilidade depende da ROM.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "GPU presets 1–5",
+          "type": "Comandos de referência",
+          "description": "Pequenos arquivos de configuração gráfica da coleção.",
+          "tutorial": "Leia cada linha e verifique se a chave existe no dispositivo. Não aplique propriedades desconhecidas em lote.",
+          "requirements": "Sem comprovação universal de efeito; revisão obrigatória.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "cpu",
-      "title": "CPU e desempenho",
+      "title": "CPU e processadores",
+      "count": 17,
+      "description": "Módulos para CPU, escalonamento e desempenho sustentado, incluindo perfis por família de SoC.",
+      "tutorial": "1. Identifique SoC, ABI e versão Android. 2. Verifique se o kernel expõe frequências legíveis. 3. Não altere governor ou frequência sem suporte específico. 4. Monitore temperatura e estabilidade.",
+      "compatibility": "Overclock sem kernel compatível e alterações em sysfs ficam bloqueados. Frequência máxima não é garantida por Shizuku.",
       "sourceFolders": [
         "melhorar cpu",
         "BOOST_GAMING",
         "GamingTweak",
-        "fast_mode"
+        "fast_mode",
+        "OTIMIZAÇÃO DE PROCESSADOR BREVENT"
       ],
-      "status": "review_required",
-      "actions": [
-        "read_device_soc",
-        "read_cpu_frequency_when_readable"
+      "folders": [
+        {
+          "name": "melhorar cpu",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "BOOST_GAMING",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GamingTweak",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "fast_mode",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DE PROCESSADOR BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "cpu_overclock_without_kernel_support",
-        "force_governor_without_device_support"
+      "items": [
+        {
+          "name": "Snapdragon_Boost.sh",
+          "type": "Script por chipset",
+          "description": "Perfil direcionado a dispositivos Snapdragon.",
+          "tutorial": "Não executar sem auditar cada escrita no kernel e confirmar o caminho de hardware. Compare SoC e kernel exatos.",
+          "requirements": "Pode exigir root e interfaces específicas do fabricante.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "Exynos_Boost.sh / Kirin_Boost.sh / Mediatek_Boost.sh / Unisoc_Boost.sh",
+          "type": "Scripts por chipset",
+          "description": "Perfis específicos para famílias de processadores.",
+          "tutorial": "Use somente como documentação. Nunca aplique script de outro chipset; a página do RENDID deve bloquear incompatibilidades.",
+          "requirements": "Dependência de kernel e fabricante; não universal.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
-      "id": "memory",
-      "title": "RAM e ZRAM",
+      "id": "ram",
+      "title": "RAM, RAM++ e ZRAM",
+      "count": 15,
+      "description": "Materiais de gerenciamento de memória, compressão e perfis ZRAM.",
+      "tutorial": "1. Verifique RAM total e disponível. 2. Consulte o tamanho e o estado da ZRAM. 3. Evite limpeza agressiva de processos. 4. Só altere ZRAM se o kernel oferecer interface compatível e houver restauração.",
+      "compatibility": "Mudar ZRAM arbitrariamente pode causar instabilidade, consumo extra e perda de desempenho.",
       "sourceFolders": [
         "RAM++",
         "ZRAM_MEX",
         "COMANDO EXTREME RAM CLEAN"
       ],
-      "status": "review_required",
-      "actions": [
-        "read_memory_info"
+      "folders": [
+        {
+          "name": "RAM++",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "ZRAM_MEX",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDO EXTREME RAM CLEAN",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "arbitrary_zram_resize_without_platform_support",
-        "kill_system_processes"
+      "items": [
+        {
+          "name": "ZRAM presets 1GB–10GB",
+          "type": "Perfis de memória",
+          "description": "Perfis de tamanhos diferentes incluídos na pasta ZRAM_MEX.",
+          "tutorial": "Não selecione um tamanho só pela RAM física. Confira memória disponível, algoritmo, tamanho atual e suporte do kernel antes de qualquer mudança.",
+          "requirements": "Exige interface ZRAM suportada pelo kernel; sem ajuste automático nesta versão.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "COMANDO EXTREME RAM CLEAN.txt",
+          "type": "Documento / comando",
+          "description": "Comando de limpeza de processos e monitoramento de memória.",
+          "tutorial": "Leia o comando antes de usar. Encerrar apps pode provocar recargas e maior consumo; não significa aumentar RAM física.",
+          "requirements": "Ação pode encerrar processos do usuário; não executar automaticamente.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "touch",
-      "title": "Toque e mira",
+      "title": "Touch, mira e controles",
+      "count": 18,
+      "description": "Coleção de ajustes de entrada, responsividade, mira e controles.",
+      "tutorial": "1. Identifique a taxa de amostragem suportada pelo painel. 2. Ajuste somente opções documentadas pelo fabricante. 3. Teste precisão e toque fantasma. 4. Restaure se houver piora.",
+      "compatibility": "Não injeta eventos, não oferece aimbot e não remove latência física do painel.",
       "sourceFolders": [
         "TouchIosLite",
         "touch",
         "mira clean",
-        "RETIRAR DELAY DO TOUCH"
+        "RETIRAR DELAY DO TOUCH",
+        "AIM_SUPER"
       ],
-      "status": "review_required",
-      "actions": [
-        "system_haptic_toggle",
-        "android_animation_scale"
+      "folders": [
+        {
+          "name": "TouchIosLite",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "touch",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "mira clean",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "RETIRAR DELAY DO TOUCH",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "AIM_SUPER",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "game_aim_assist",
-        "inject_touch_events",
-        "universal_touch_latency_tweak"
+      "items": [
+        {
+          "name": "SUPER_AIMING.sh / DEL.sh",
+          "type": "Script de mira",
+          "description": "Scripts que afirmam ajustar mira ou entrada.",
+          "tutorial": "Não executar nem integrar como recurso automático. Auditar comportamento e evitar qualquer automação de mira ou injeção de eventos.",
+          "requirements": "Pode envolver automação não permitida ou root; bloqueado.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "Tirar delay do touch",
+          "type": "APK",
+          "description": "Aplicativo de terceiros associado a ajustes de toque.",
+          "tutorial": "Verifique origem, permissões e compatibilidade. Não conceda acessibilidade ou permissões elevadas sem necessidade.",
+          "requirements": "APK externo não verificado.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "network",
       "title": "Rede e latência",
+      "count": 13,
+      "description": "Módulos de rede, DNS, ping e latência.",
+      "tutorial": "1. Meça ping, jitter e perda antes da mudança. 2. Teste DNS por vez. 3. Compare no mesmo servidor e rede. 4. Restaure se piorar. Ajuste local não garante ping menor no servidor.",
+      "compatibility": "TCP tuning depende de kernel e rede; não há redução universal de ping.",
       "sourceFolders": [
         "PB_LATENCY",
         "Net_Boost",
         "COMANDOS HAYATE BREVENT"
       ],
-      "status": "review_required",
-      "actions": [
-        "private_dns_with_restore"
+      "folders": [
+        {
+          "name": "PB_LATENCY",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Net_Boost",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDOS HAYATE BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "universal_ping_reduction",
-        "kernel_tcp_tuning_without_validation"
+      "items": [
+        {
+          "name": "PB_LATENCY",
+          "type": "Módulo de latência",
+          "description": "Coleção de comandos de rede e responsividade.",
+          "tutorial": "Audite regras e propriedades. Compare métricas antes/depois; descarte comandos sem efeito comprovado.",
+          "requirements": "Possível dependência de root e kernel.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "MIRA CLEAN FLUIDEZ TOTAL.txt",
+          "type": "Documento / comando",
+          "description": "Comando extenso de diagnóstico e alterações de fluidez.",
+          "tutorial": "Não executar em lote. Identifique cada comando, impacto e reversão antes de qualquer teste.",
+          "requirements": "Pode conter múltiplas alterações de sistema; revisão obrigatória.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "system",
-      "title": "Sistema e bateria",
+      "title": "Sistema, bateria e estabilidade",
+      "count": 18,
+      "description": "Ajustes de sistema, serviços, bateria e manutenção.",
+      "tutorial": "1. Confira o que a configuração realmente altera. 2. Registre o valor anterior. 3. Aplique uma mudança por vez. 4. Verifique o valor no Android. 5. Restaure se não houver benefício.",
+      "compatibility": "Chaves settings desconhecidas podem ser ignoradas; não significam otimização real.",
       "sourceFolders": [
         "SystemTweaks",
         "GmsDoze",
         "THERDOGS",
-        "MÉTODO DARK ENERGY"
+        "MÉTODO DARK ENERGY",
+        "TOP 7 ARQUIVOS QUE VÃO LIMPAR O SEU ANDROID POR DENTRO"
       ],
-      "status": "review_required",
-      "actions": [
-        "haptic_toggle",
-        "sound_effect_toggle",
-        "rotation_toggle",
-        "background_appops_per_package"
+      "folders": [
+        {
+          "name": "SystemTweaks",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GmsDoze",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "THERDOGS",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MÉTODO DARK ENERGY",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "TOP 7 ARQUIVOS QUE VÃO LIMPAR O SEU ANDROID POR DENTRO",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "disable_thermal_throttling",
-        "bulk_debloat_without_review"
-      ]
-    },
-    {
-      "id": "brand",
-      "title": "Fabricantes",
-      "sourceFolders": [
-        "CONFIGURAÇÃO POR MARCA",
-        "XIAOMI",
-        "SAMSUNG",
-        "MOTOROLA",
-        "CHIPOPT"
-      ],
-      "status": "device_gated",
-      "actions": [
-        "detect_manufacturer_and_soc"
-      ],
-      "unsupported": [
-        "cross_brand_command_reuse"
+      "items": [
+        {
+          "name": "COMANDOS DARK ENERGY.txt",
+          "type": "Documento / comandos",
+          "description": "Conjunto de comandos de otimização e manutenção.",
+          "tutorial": "Revise comando por comando. Não aplicar listas inteiras de chaves não documentadas; confirme que o Android reconhece cada ajuste.",
+          "requirements": "Pode conter chaves inexistentes ou mudanças globais persistentes.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "THERDOGS",
+          "type": "Módulo térmico",
+          "description": "Material relacionado a temperatura e comportamento térmico.",
+          "tutorial": "Usar apenas para monitorar. Nunca desativar thermal throttling, sensores ou proteções contra superaquecimento.",
+          "requirements": "Desativação de proteção térmica é bloqueada.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "brevent",
-      "title": "Brevent e Shizuku",
+      "title": "Brevent, Shizuku e ADB",
+      "count": 16,
+      "description": "Guias e comandos para execução por Brevent, Shizuku e ADB.",
+      "tutorial": "1. Confirme o método de execução exigido no arquivo. 2. Confira permissões e se o comando funciona sem root. 3. Leia tudo antes de colar. 4. Registre o estado anterior e valide o resultado.",
+      "compatibility": "O RENDID usa Shizuku para ações suportadas. Scripts importados não são executados automaticamente.",
       "sourceFolders": [
         "MÓDULOS BREVENT",
         "Apps via Shizuku",
+        "COMANDOS HAYATE BREVENT",
         "COMANDOS SETEDIT"
       ],
-      "status": "review_required",
-      "actions": [
-        "shizuku_permission_and_shell_service"
+      "folders": [
+        {
+          "name": "MÓDULOS BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Apps via Shizuku",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDOS HAYATE BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDOS SETEDIT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
       ],
-      "unsupported": [
-        "execute_unreviewed_scripts"
+      "items": [
+        {
+          "name": "COMANDO EXTREME MOTOROLA.txt",
+          "type": "Documento / comando",
+          "description": "Comando identificado como exclusivo de aparelhos Motorola.",
+          "tutorial": "Não usar em outras marcas. Auditar todas as operações, inclusive alterações persistentes e comandos de limpeza.",
+          "requirements": "Compatibilidade Motorola apenas; não executar automaticamente.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "COMANDO EXTREME SAMSUNG.txt",
+          "type": "Documento / comando",
+          "description": "Comando direcionado a dispositivos Samsung.",
+          "tutorial": "Verifique modelo, One UI e permissões. Revise cada chave e o comando de reversão antes de usar.",
+          "requirements": "Compatibilidade Samsung; pode alterar configurações globais.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "COMANDOEXTREME XIAOMI.txt",
+          "type": "Documento / comando",
+          "description": "Comando direcionado a MIUI/HyperOS.",
+          "tutorial": "Não usar em POCO/Redmi/Xiaomi sem conferir versão e modelo. Desconfie de comandos que prometem ultrapassar limites térmicos.",
+          "requirements": "Compatibilidade Xiaomi específica; revisão obrigatória.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "CÓDIGOS.txt • SetEdit",
+          "type": "Documento",
+          "description": "Valores propostos para Global, Secure e System Table.",
+          "tutorial": "Chaves devem ser validadas individualmente. Uma chave arbitrária pode ser armazenada sem produzir efeito real.",
+          "requirements": "Não aplicar listas inteiras; algumas tabelas exigem privilégios especiais.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "brand",
+      "title": "Configurações por fabricante",
+      "count": 14,
+      "description": "Coleções específicas para Motorola, Samsung, Xiaomi e Realme.",
+      "tutorial": "1. Detecte marca, modelo e ROM. 2. Abra somente o perfil correspondente. 3. Compare cada comando com a versão do Android. 4. Não misture comandos de fabricantes diferentes.",
+      "compatibility": "Comandos cruzados entre marcas são bloqueados.",
+      "sourceFolders": [
+        "CONFIGURAÇÃO POR MARCA",
+        "OTIMIZAÇÃO DE CADA MARCA BREVENT",
+        "MOTOROLA",
+        "SAMSUNG",
+        "XIAOMI",
+        "REALME"
+      ],
+      "folders": [
+        {
+          "name": "CONFIGURAÇÃO POR MARCA",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DE CADA MARCA BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MOTOROLA",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "SAMSUNG",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "XIAOMI",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "REALME",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "Motorola.txt / Samsung.txt / Xiaomi.txt / Realme.txt",
+          "type": "Perfis de fabricante",
+          "description": "Arquivos com instruções de cada fabricante.",
+          "tutorial": "Use como documentação. Confirme versão, modelo e efeito de cada chave antes de aplicar.",
+          "requirements": "Não executar automaticamente; comandos podem ser exclusivos da ROM.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "debloat",
+      "title": "Debloat por fabricante",
+      "count": 8,
+      "description": "Listas de aplicativos que podem ser desativados em aparelhos específicos.",
+      "tutorial": "1. Identifique pacote e função. 2. Confirme se é aplicativo de usuário ou componente do sistema. 3. Não remova serviços de segurança, chamadas, atualização ou interface. 4. Desative um por vez e mantenha restauração.",
+      "compatibility": "Desinstalação em lote e remoção de componentes críticos ficam bloqueadas.",
+      "sourceFolders": [
+        "DEBLOAT SEGURO",
+        "MOTOROLA",
+        "SAMSUNG",
+        "XIAOMI"
+      ],
+      "folders": [
+        {
+          "name": "DEBLOAT SEGURO",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MOTOROLA",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "SAMSUNG",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "XIAOMI",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "lista.txt • Motorola / Samsung",
+          "type": "Lista de pacotes",
+          "description": "Listas de pacotes por fabricante.",
+          "tutorial": "Verifique o nome do pacote e sua função em fonte confiável. Prefira desativar reversivelmente em vez de remover para todos os usuários.",
+          "requirements": "Pode inutilizar funções do sistema se aplicada sem revisão.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "manual",
+      "title": "Otimização manual",
+      "count": 13,
+      "description": "Guias manuais para CPU, GPU, entrada, ping, serviços e fluidez.",
+      "tutorial": "Siga o tutorial de cada arquivo. Compare estado inicial e final, faça uma alteração por vez e não aplique comandos que não possam ser revertidos.",
+      "compatibility": "Alguns guias contêm ajustes antigos ou não suportados em Android recente.",
+      "sourceFolders": [
+        "OTIMIZAÇÃO MANUAL",
+        "Aumentar velocidade do processador",
+        "Aumentar velocidade entrada em apps",
+        "Deixar jogo mais fluido + aumentar fps",
+        "Diminuir ping",
+        "Otimização Google Play Services",
+        "MANUAL 1"
+      ],
+      "folders": [
+        {
+          "name": "OTIMIZAÇÃO MANUAL",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Aumentar velocidade do processador",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Aumentar velocidade entrada em apps",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Deixar jogo mais fluido + aumentar fps",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Diminuir ping",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Otimização Google Play Services",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MANUAL 1",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "Otimização Google Play Services",
+          "type": "Guia manual",
+          "description": "Instruções relacionadas a serviços do Google.",
+          "tutorial": "Não congelar ou restringir serviços essenciais sem entender impacto em notificações, login, localização e jogos.",
+          "requirements": "Risco de quebrar notificações e autenticação.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "supreme",
+      "title": "Otimização Suprema",
+      "count": 7,
+      "description": "Coleção de arquivos, utilitários e vídeo de uma rotina de otimização.",
+      "tutorial": "Abra os materiais individualmente. Verifique os aplicativos obrigatórios e o destino dos arquivos antes de instalar ou copiar.",
+      "compatibility": "Não instalar APKs ou bibliotecas sem verificar assinatura, origem e ABI.",
+      "sourceFolders": [
+        "OTIMIZAÇÃO SUPREMA",
+        "Qboostt",
+        "app uso (obrigatório)",
+        "cópia na pasta Android"
+      ],
+      "folders": [
+        {
+          "name": "OTIMIZAÇÃO SUPREMA",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Qboostt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "app uso (obrigatório)",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "cópia na pasta Android",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "Qboostt",
+          "type": "Utilitário / referência",
+          "description": "Componente citado na rotina Suprema.",
+          "tutorial": "Verifique a origem e a versão antes de instalar; não conceda root ou acessibilidade sem necessidade.",
+          "requirements": "Terceiro não verificado.",
+          "status": "Referência auditada pendente"
+        }
       ]
     },
     {
       "id": "apps",
-      "title": "Aplicativos e utilitários",
+      "title": "Aplicativos auxiliares",
+      "count": 24,
+      "description": "Catálogo de APKs e XAPK incluídos na pasta original, separados por finalidade.",
+      "tutorial": "1. Confira nome, versão, assinatura e origem. 2. Leia as permissões. 3. Verifique compatibilidade com Android e ABI. 4. Instale manualmente somente se confiar no fornecedor.",
+      "compatibility": "Nenhum APK é instalado automaticamente pelo RENDID.",
       "sourceFolders": [
         "TODOS APPS",
+        "Apps via Shizuku",
+        "Aplicativos para otimização sem adb",
+        "Apps para testar desempenho",
+        "App para alterar resolução via adb",
         "APPS PARA MELHOR DESEMPENHO",
         "APPS OVERCLOCK"
       ],
-      "status": "catalog_only",
-      "actions": [],
-      "unsupported": [
-        "install_unverified_apks_automatically"
+      "folders": [
+        {
+          "name": "TODOS APPS",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Apps via Shizuku",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Aplicativos para otimização sem adb",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Apps para testar desempenho",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "App para alterar resolução via adb",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "APPS PARA MELHOR DESEMPENHO",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "APPS OVERCLOCK",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "CPU Throttling Test",
+          "type": "APK de diagnóstico",
+          "description": "Ferramenta para observar desempenho sustentado e throttling.",
+          "tutorial": "Use para medir antes/depois em ambiente ventilado e sem interromper o teste. Não use resultados isolados como garantia de desempenho.",
+          "requirements": "APK de terceiros; validar origem.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "DevCheck Device & System Info",
+          "type": "APK de diagnóstico",
+          "description": "Ferramenta de leitura de hardware e sistema.",
+          "tutorial": "Use para conferir SoC, RAM, sensores e frequências; compare com diagnóstico do RENDID.",
+          "requirements": "APK de terceiros; validar origem.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "Game Tweaker / Canta / Hail / Scene / Sam Helper",
+          "type": "APKs Shizuku",
+          "description": "Aplicativos auxiliares listados na pasta original.",
+          "tutorial": "Verifique página oficial, assinatura e permissões. Cada app tem funções próprias e não é integrado automaticamente.",
+          "requirements": "APKs externos; compatibilidade varia.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "top7",
+      "title": "Top 7 arquivos de limpeza",
+      "count": 7,
+      "description": "Sete documentos de comandos de limpeza de cache, RAM, kernel, apps, energia, manutenção e limpeza total.",
+      "tutorial": "Leia cada documento. Muitos comandos usam nomes de configurações inventados ou não documentados. Não os aplique como lote; só aceite ajustes com efeito verificável e reversão.",
+      "compatibility": "Limpeza agressiva pode encerrar processos e aumentar recargas; chaves desconhecidas podem não fazer nada.",
+      "sourceFolders": [
+        "Arquivo 1 – Limpeza de cache e Processos",
+        "Arquivo 2 – Limpeza de Memória RAM",
+        "Arquivo 3 – Limpeza de Sistema e Kernel",
+        "Arquivo 4 – Limpeza de Apps e Serviços",
+        "Arquivo 5 – Limpeza de Energia e Bateria",
+        "Arquivo 6 – Manutenção e Estabilidade do Sistema",
+        "Arquivo 7 – Limpeza Total"
+      ],
+      "folders": [
+        {
+          "name": "Arquivo 1 – Limpeza de cache e Processos",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Arquivo 2 – Limpeza de Memória RAM",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Arquivo 3 – Limpeza de Sistema e Kernel",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Arquivo 4 – Limpeza de Apps e Serviços",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Arquivo 5 – Limpeza de Energia e Bateria",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Arquivo 6 – Manutenção e Estabilidade do Sistema",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "Arquivo 7 – Limpeza Total",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "Códigos.txt • Arquivos 1–7",
+          "type": "Documentos / comandos",
+          "description": "Coleção de comandos settings put/delete apresentada como limpeza e manutenção.",
+          "tutorial": "Compare cada chave com documentação Android/OEM. Uma chave gravada não prova que o sistema a utiliza. Guarde o valor anterior e teste uma por vez.",
+          "requirements": "Muitas chaves podem ser desconhecidas; não executar em massa.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "modular",
+      "title": "Otimização Modular",
+      "count": 33,
+      "description": "Pacote de módulos separados por marca, FPS, processador, desempenho e Ultra FPS.",
+      "tutorial": "Escolha somente o módulo que corresponde ao objetivo. Confira a marca, o chipset e os requisitos de cada script. Módulos com root ou injeção ficam bloqueados.",
+      "compatibility": "Cada submódulo possui requisitos próprios; não misturar perfis.",
+      "sourceFolders": [
+        "CONFIGURAÇÃO POR MARCA",
+        "OTIMIZAÇÃO DE CADA MARCA BREVENT",
+        "OTIMIZAÇÃO DE FPS",
+        "OTIMIZAÇÃO DE PROCESSADOR BREVENT",
+        "OTIMIZAÇÃO DESEMPENHO",
+        "ULTRA FPS BREVENT"
+      ],
+      "folders": [
+        {
+          "name": "CONFIGURAÇÃO POR MARCA",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DE CADA MARCA BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DE FPS",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DE PROCESSADOR BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "OTIMIZAÇÃO DESEMPENHO",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "ULTRA FPS BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "SystemConfig_100Perf.xml / FpsSt.json",
+          "type": "Configuração de jogo",
+          "description": "Arquivos de configuração para perfil de FPS e desempenho.",
+          "tutorial": "Inspecione o formato e os pacotes-alvo antes de importar. Não sobrescreva configurações de jogos sem backup.",
+          "requirements": "Pode depender do jogo e versão exatos.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "youtubers",
+      "title": "Métodos de otimização de YouTubers",
+      "count": 101,
+      "description": "Coleção de módulos de terceiros, cada um mantido como seção separada para não misturar comandos e requisitos.",
+      "tutorial": "Abra o módulo individual. Leia o tutorial e a compatibilidade; não execute scripts em lote. Alguns módulos exigem root/Magisk ou interfaces específicas do kernel.",
+      "compatibility": "Origem e manutenção variam; todo módulo precisa de auditoria independente.",
+      "sourceFolders": [
+        "AIM_SUPER",
+        "BOOST_GAMING",
+        "CHIPOPT",
+        "DISABLE_LIMIT_PERF",
+        "FPS-Locker",
+        "GAME_DASHBORD_OPTIMIZER",
+        "GAMING_SCRIPT",
+        "GamingTweak",
+        "GmsDoze",
+        "HardwareTweak",
+        "LIMITED_PEFORMANCE",
+        "MÓDULOS BREVENT",
+        "NRSpeed",
+        "PB_LATENCY",
+        "QBOOST",
+        "RAM++",
+        "STRIKE_BOOST",
+        "SystemTweaks",
+        "THERDOGS",
+        "TouchIosLite",
+        "ZRAM_MEX",
+        "fast_mode"
+      ],
+      "folders": [
+        {
+          "name": "AIM_SUPER",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "BOOST_GAMING",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "CHIPOPT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "DISABLE_LIMIT_PERF",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "FPS-Locker",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GAME_DASHBORD_OPTIMIZER",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GAMING_SCRIPT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GamingTweak",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "GmsDoze",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "HardwareTweak",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "LIMITED_PEFORMANCE",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MÓDULOS BREVENT",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "NRSpeed",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "PB_LATENCY",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "QBOOST",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "RAM++",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "STRIKE_BOOST",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "SystemTweaks",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "THERDOGS",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "TouchIosLite",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "ZRAM_MEX",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "fast_mode",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "BOOST_GAMING / Exe.sh / Remove.sh",
+          "type": "Módulo de terceiros",
+          "description": "Módulo com instalador e removedor de ajustes.",
+          "tutorial": "Não instalar até revisar os comandos e o script de remoção. Confirme se a remoção realmente reverte todas as alterações.",
+          "requirements": "Pode exigir root/Magisk e gravar propriedades do sistema.",
+          "status": "Referência auditada pendente"
+        },
+        {
+          "name": "GmsDoze",
+          "type": "Módulo de terceiros",
+          "description": "Perfis relacionados a serviços Google e economia em repouso.",
+          "tutorial": "Não restringir Google Play Services sem validar notificações, login, localização e jogos.",
+          "requirements": "Risco de interromper serviços em segundo plano.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "darkenergy",
+      "title": "Método Dark Energy",
+      "count": 1,
+      "description": "Documento de comandos apresentado como método de otimização extrema.",
+      "tutorial": "Leia o arquivo completo e classifique cada comando. Rejeite operações que removem proteção térmica, alteram kernel sem suporte ou gravam chaves desconhecidas.",
+      "compatibility": "Não aplicar o conjunto integral. Requer revisão manual.",
+      "sourceFolders": [
+        "COMANDOS DARK ENERGY.txt"
+      ],
+      "folders": [
+        {
+          "name": "COMANDOS DARK ENERGY.txt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "COMANDOS DARK ENERGY.txt",
+          "type": "Documento",
+          "description": "Documento original com comandos de sistema.",
+          "tutorial": "Consultar linha a linha. Não executar em lote; separar comandos de leitura, ajustes reversíveis e operações perigosas.",
+          "requirements": "Possíveis alterações persistentes e específicas de fabricante.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "hayate",
+      "title": "Comandos Hayate Brevent",
+      "count": 5,
+      "description": "Comandos longos com identificação de dispositivo e rotinas por marca ou memória.",
+      "tutorial": "Escolha o arquivo da marca exata. Leia todas as etapas. Não execute em aparelho de outra marca nem use a rotina de RAM como promessa de RAM livre.",
+      "compatibility": "Comandos extensos podem executar muitas alterações; revisão obrigatória.",
+      "sourceFolders": [
+        "COMANDO EXTREME MOTOROLA.txt",
+        "COMANDO EXTREME SAMSUNG.txt",
+        "COMANDOEXTREME XIAOMI.txt",
+        "COMANDO EXTREME RAM CLEAN.txt",
+        "MIRA CLEAN FLUIDEZ TOTAL.txt"
+      ],
+      "folders": [
+        {
+          "name": "COMANDO EXTREME MOTOROLA.txt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDO EXTREME SAMSUNG.txt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDOEXTREME XIAOMI.txt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDO EXTREME RAM CLEAN.txt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MIRA CLEAN FLUIDEZ TOTAL.txt",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "COMANDO EXTREME RAM CLEAN.txt",
+          "type": "Documento / comando",
+          "description": "Rotina de diagnóstico de memória e encerramento de processos.",
+          "tutorial": "Evite rodar repetidamente; encerrar apps pode piorar a experiência e não aumenta a RAM física.",
+          "requirements": "Ação de encerramento de processos; não automática.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "setedit",
+      "title": "SetEdit • Global / Secure / System",
+      "count": 5,
+      "description": "Comandos organizados por tabela do banco Settings do Android.",
+      "tutorial": "Confirme a tabela e a permissão exigida. Verifique se a chave existe e se tem efeito no Android atual. Não aplique valores em lote.",
+      "compatibility": "Secure e algumas configurações exigem privilégios que variam por Android.",
+      "sourceFolders": [
+        "GLOBAL TABLE",
+        "SECURE TABLE",
+        "SYSTEM TABLE",
+        "COMANDOS GERAIS",
+        "COMANDOS PRA FF"
+      ],
+      "folders": [
+        {
+          "name": "GLOBAL TABLE",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "SECURE TABLE",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "SYSTEM TABLE",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDOS GERAIS",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "COMANDOS PRA FF",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "CÓDIGOS.txt • Global / Secure / System",
+          "type": "Documento",
+          "description": "Listas de chaves de configuração por tabela.",
+          "tutorial": "Valide a chave, o tipo e o valor. Guarde o original e confirme leitura após gravar; remova somente se tiver certeza do valor anterior.",
+          "requirements": "Chaves não documentadas podem ser ignoradas ou afetar outras funções.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "presets",
+      "title": "Presets: desempenho, FPS, CPU, GPU, mira e toque",
+      "count": 35,
+      "description": "Pequenos arquivos de referência divididos em sete grupos de cinco códigos.",
+      "tutorial": "Abra o preset correspondente. Leia o conteúdo e identifique se é apenas configuração, comando shell ou chave desconhecida. Não cole todos os presets de uma vez.",
+      "compatibility": "Presets podem conter chaves não suportadas ou comandos sem efeito.",
+      "sourceFolders": [
+        "desempenho",
+        "fps alto",
+        "melhorar cpu",
+        "melhorar gpu",
+        "mira clean",
+        "performance",
+        "touch"
+      ],
+      "folders": [
+        {
+          "name": "desempenho",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "fps alto",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "melhorar cpu",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "melhorar gpu",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "mira clean",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "performance",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "touch",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "código 1–5",
+          "type": "Arquivos de configuração",
+          "description": "Cinco arquivos por tema na coleção original.",
+          "tutorial": "Compare os cinco arquivos e evite aplicar opções duplicadas ou conflitantes. Só habilite comandos verificáveis e reversíveis.",
+          "requirements": "Revisão por arquivo obrigatória.",
+          "status": "Referência auditada pendente"
+        }
+      ]
+    },
+    {
+      "id": "debloat-app",
+      "title": "Debloat e ferramentas de limpeza",
+      "count": 4,
+      "description": "Pacote de listas por fabricante e aplicativo auxiliar de debloat.",
+      "tutorial": "Não remover pacotes em lote. Identifique cada pacote, mantenha serviços essenciais e prefira desativação reversível.",
+      "compatibility": "Risco de perda de funções do sistema.",
+      "sourceFolders": [
+        "DEBLOAT SEGURO",
+        "MOTOROLA",
+        "SAMSUNG",
+        "XIAOMI"
+      ],
+      "folders": [
+        {
+          "name": "DEBLOAT SEGURO",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "MOTOROLA",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "SAMSUNG",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        },
+        {
+          "name": "XIAOMI",
+          "description": "Subpasta original preservada separadamente. Abra os arquivos com atenção aos requisitos e riscos.",
+          "tutorial": "Leia o material completo; identifique se exige root, ADB, Shizuku ou fabricante específico; teste uma mudança por vez; confirme o resultado e mantenha um método de restauração.",
+          "items": []
+        }
+      ],
+      "items": [
+        {
+          "name": "LIMPEZA MAIS FUNDA.txt",
+          "type": "Documento",
+          "description": "Lista de limpeza direcionada a Xiaomi.",
+          "tutorial": "Verifique pacote por pacote e a versão HyperOS/MIUI. Não remova componentes de segurança, launcher, atualização ou telefonia.",
+          "requirements": "Específico de Xiaomi; risco de quebrar recursos.",
+          "status": "Referência auditada pendente"
+        }
       ]
     }
-  ],
-  "safety": "Scripts e binários de terceiros são catalogados, nunca executados automaticamente. Cada comando precisa de revisão, detecção de compatibilidade, captura do estado anterior, verificação do resultado e restauração."
+  ]
 }
