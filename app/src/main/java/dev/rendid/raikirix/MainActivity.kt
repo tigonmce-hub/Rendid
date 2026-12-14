@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.*
 import rikka.shizuku.Shizuku
+import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
@@ -268,6 +269,8 @@ class MainActivity : Activity() {
         library.addView(text("Pastas organizadas: FPS-Locker, Boost Gaming, ChipOpt, HardwareTweak, GamingTweak, SystemTweaks, ZRAM, RAM++, módulos Brevent, comandos SetEdit, comandos Hayate, otimização manual, otimização suprema, debloat por fabricante e aplicativos auxiliares.", 11f, Color.LTGRAY))
         gap(library, 7)
         library.addView(text("STATUS: os arquivos foram inventariados, mas não serão executados cegamente. Há scripts que tentam alterar sysfs/kernel, remover apps, desativar limites térmicos ou usar root/Magisk. Cada recurso precisa ser revisado, adaptado ao fabricante e validado antes de virar botão.", 11f, Color.YELLOW))
+        gap(library, 7)
+        library.addView(button("EXPLORAR CATEGORIAS DO ZIP", panel2) { showLibraryCatalog() })
         root.addView(library)
 
         val restore = card()
@@ -276,6 +279,51 @@ class MainActivity : Activity() {
         gap(restore, 7)
         restore.addView(button("RESTAURAR CONFIGURAÇÕES SALVAS", Color.rgb(110, 45, 55)) { confirmRestore() })
         root.addView(restore)
+    }
+
+    private fun showLibraryCatalog() {
+        try {
+            val raw = assets.open("library/catalog.json").bufferedReader().use { it.readText() }
+            val root = JSONObject(raw)
+            val sections = root.getJSONArray("sections")
+            val report = StringBuilder()
+            for (i in 0 until sections.length()) {
+                val item = sections.getJSONObject(i)
+                report.append(item.getString("title")).append("\n")
+                report.append("Status: ").append(item.getString("status")).append("\n")
+                val folders = item.getJSONArray("sourceFolders")
+                report.append("Pastas: ")
+                for (j in 0 until folders.length()) {
+                    if (j > 0) report.append(", ")
+                    report.append(folders.getString(j))
+                }
+                report.append("\n")
+                val actions = item.getJSONArray("actions")
+                report.append("Ações portadas/previstas: ")
+                for (j in 0 until actions.length()) {
+                    if (j > 0) report.append(", ")
+                    report.append(actions.getString(j))
+                }
+                report.append("\n")
+                val unsupported = item.getJSONArray("unsupported")
+                if (unsupported.length() > 0) {
+                    report.append("Não universal/suspenso: ")
+                    for (j in 0 until unsupported.length()) {
+                        if (j > 0) report.append(", ")
+                        report.append(unsupported.getString(j))
+                    }
+                    report.append("\n")
+                }
+                report.append("\n")
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Biblioteca RENDID • " + sections.length() + " categorias")
+                .setMessage(report.toString())
+                .setPositiveButton("FECHAR", null)
+                .show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Não foi possível ler o catálogo: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun addToggle(parent: LinearLayout, opt: Opt) {
