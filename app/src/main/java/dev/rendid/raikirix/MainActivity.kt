@@ -250,7 +250,8 @@ class MainActivity : Activity() {
         root.addView(heading)
 
         val sections = loadSections()
-        sections.forEachIndexed { index, section ->
+        for (index in 0 until sections.length()) {
+            val section = sections.getJSONObject(index)
             val tile = card()
             val title = section.optString("title", "Módulo")
             tile.addView(text(title.uppercase(), 13f, Color.WHITE, true))
