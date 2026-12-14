@@ -56,31 +56,6 @@ class MainActivity : Activity() {
         }
     }
 
-    private data class Opt(val id: String, val name: String, val detail: String, val perGame: Boolean = false)
-    private val opts = listOf(
-        Opt("anim_half", "Animações Leves", "Define as três escalas de animação do Android em 0,5x."),
-        Opt("anim_zero", "Zero Animação", "Desativa as três escalas de animação do Android."),
-        Opt("blur", "Sem Desfoque", "Ativa a preferência Android para desabilitar blur, se a ROM respeitar a chave."),
-        Opt("haptic", "Sem Vibração", "Desativa o feedback tátil do sistema."),
-        Opt("sounds", "Sem Sons do Sistema", "Desativa os sons de toque e interface."),
-        Opt("rotation", "Rotação Travada", "Desliga a rotação automática mantendo a orientação atual."),
-        Opt("dns", "DNS Rápido", "Configura DNS privado global Cloudflare: one.one.one.one."),
-        Opt("dns_family", "DNS Sem Anúncios", "Configura DNS privado global Cloudflare Family."),
-        Opt("gps", "GPS Off no Jogo", "Bloqueia localização aproximada e precisa somente para o jogo escolhido.", true),
-        Opt("background", "Apps de Fundo Restritos", "Restringe execução em segundo plano somente para o pacote escolhido.", true)
-    )
-
-    private val categories = linkedMapOf(
-        "GPU" to listOf("Clock Sustentado", "Guarda Térmica", "Bloquear Economia", "Limpar Memória"),
-        "TELA E RENDERIZAÇÃO" to listOf("Hz Máximo", "Sem Desfoque", "Animações Leves", "Interface Vulkan", "Papelão Extremo"),
-        "CPU" to listOf("Pausar Backup", "Bloqueio de Alarmes", "Pausar Compilação", "Bloqueio de Despertar", "Pausar Loja"),
-        "ÁUDIO" to listOf("Passos Altos", "Graves Fortes", "Agudos Cristalinos", "Clareza de Voz", "Volume Extra (+6 dB)", "Limitador", "Compressão", "Som 3D no Fone", "Graves Limpos", "Volume Automático", "Sem Sons do Sistema", "Exclusividade de Áudio"),
-        "REDE" to listOf("Sem Teste de Conexão", "TCP Turbo", "Travar no Wi-Fi", "Sem Troca de Rede", "Internet pro Jogo", "Economia Só pro Jogo", "Pausar Nuvem", "Bluetooth Off no Jogo", "NFC Off no Jogo", "DNS Rápido", "DNS Sem Anúncios", "Dados em Repouso no Wi-Fi", "Sem Atualização Automática", "Sem Wi-Fi Automático", "Sem Busca em Segundo Plano"),
-        "VISUAL" to listOf("Cores Vivas", "Nível de Cor", "Anti-Serrilhado 4x", "ANGLE Renderer", "Modo HD", "Cores Reais", "Hz Sem Queda", "Gráficos Limpos", "Cores em Faixas", "Bordas Serrilhadas", "Menos Travadinhas"),
-        "TOQUE E CONTROLES" to listOf("Toque Rápido", "Toque Duplo Rápido", "Bordas Livres", "Navegação Fixa", "Rotação Travada", "Sem Vibração", "Mira DPI", "Zero Animação", "Velocidade do Ponteiro"),
-        "SISTEMA" to listOf("Congelar Sistema da Marca", "GPS Off no Jogo", "Sem Sobreposições", "Sem Ok Google no Jogo", "Sem Realce de Vídeo da Marca", "Apps de Fundo Restritos", "Jogo Offline (IA)", "Sensores Só pro Jogo", "Sem Freio Térmico no Jogo", "Armazenamento Rápido", "Limpar Cache Geral", "Otimização Noturna")
-    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         selectedPackage = prefs.getString("selected_game", "") ?: ""
@@ -406,74 +381,6 @@ class MainActivity : Activity() {
         view.animate().alpha(1f).translationY(0f).setStartDelay((index.coerceAtMost(8) * 28).toLong()).setDuration(240).start()
     }
 
-    private fun addToggle(parent: LinearLayout, opt: Opt) {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(8), 0, dp(8)) }
-        val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
-        info.addView(text(opt.name, 13f, Color.WHITE, true))
-        info.addView(text((if (opt.perGame) "Por jogo • " else "Sistema • ") + opt.detail, 10f, Color.LTGRAY))
-        row.addView(info)
-        val sw = Switch(this)
-        sw.isChecked = prefs.getBoolean("enabled_" + opt.id, false)
-        sw.isEnabled = ready() && (!opt.perGame || selectedPackage.isNotBlank())
-        sw.setOnCheckedChangeListener { _, checked ->
-            sw.isEnabled = false
-            execute(opt, checked) { ok, msg ->
-                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-                if (!ok) sw.isChecked = !checked
-                render()
-            }
-        }
-        row.addView(sw)
-        parent.addView(row)
-        parent.addView(View(this).apply { setBackgroundColor(Color.rgb(42, 51, 70)) }, LinearLayout.LayoutParams(-1, dp(1)))
-    }
-
-    private fun execute(opt: Opt, on: Boolean, done: (Boolean, String) -> Unit) {
-        if (!ready()) { done(false, "Shizuku não autorizado."); return }
-        if (opt.perGame && selectedPackage.isBlank()) { done(false, "Escolha um jogo."); return }
-        Thread {
-            try {
-                when (opt.id) {
-                    "anim_half" -> {
-                        if (on) {
-                            restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale"), keep = true)
-                            setSettings("global", mapOf("animator_duration_scale" to "0.5", "transition_animation_scale" to "0.5", "window_animation_scale" to "0.5"))
-                            prefs.edit().putBoolean("enabled_anim_zero", false).apply()
-                        } else restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale"))
-                    }
-                    "anim_zero" -> {
-                        if (on) {
-                            setSettings("global", mapOf("animator_duration_scale" to "0", "transition_animation_scale" to "0", "window_animation_scale" to "0"))
-                            prefs.edit().putBoolean("enabled_anim_half", false).apply()
-                        } else restoreSettings("global", listOf("animator_duration_scale", "transition_animation_scale", "window_animation_scale"))
-                    }
-                    "blur" -> if (on) setSettings("global", mapOf("disable_window_blurs" to "1")) else restoreSettings("global", listOf("disable_window_blurs"))
-                    "haptic" -> if (on) setSettings("system", mapOf("haptic_feedback_enabled" to "0")) else restoreSettings("system", listOf("haptic_feedback_enabled"))
-                    "sounds" -> if (on) setSettings("system", mapOf("sound_effects_enabled" to "0")) else restoreSettings("system", listOf("sound_effects_enabled"))
-                    "rotation" -> if (on) setSettings("system", mapOf("accelerometer_rotation" to "0")) else restoreSettings("system", listOf("accelerometer_rotation"))
-                    "dns" -> {
-                        if (on) {
-                            setSettings("global", mapOf("private_dns_mode" to "hostname", "private_dns_specifier" to "one.one.one.one"))
-                            prefs.edit().putBoolean("enabled_dns_family", false).apply()
-                        } else restoreSettings("global", listOf("private_dns_mode", "private_dns_specifier"))
-                    }
-                    "dns_family" -> {
-                        if (on) {
-                            setSettings("global", mapOf("private_dns_mode" to "hostname", "private_dns_specifier" to "family.cloudflare-dns.com"))
-                            prefs.edit().putBoolean("enabled_dns", false).apply()
-                        } else restoreSettings("global", listOf("private_dns_mode", "private_dns_specifier"))
-                    }
-                    "gps" -> if (on) setOps(listOf("FINE_LOCATION", "COARSE_LOCATION"), "ignore") else restoreOps(listOf("FINE_LOCATION", "COARSE_LOCATION"))
-                    "background" -> if (on) setOps(listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"), "ignore") else restoreOps(listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"))
-                }
-                prefs.edit().putBoolean("enabled_" + opt.id, on).commit()
-                runOnUiThread { done(true, opt.name + if (on) ": ativado e verificado." else ": valor anterior restaurado.") }
-            } catch (e: Exception) {
-                runOnUiThread { done(false, opt.name + ": erro — " + (e.message ?: "falha desconhecida")) }
-            }
-        }.start()
-    }
-
     private fun setSettings(ns: String, values: Map<String, String>) {
         values.forEach { (key, value) ->
             val sk = "snapshot_" + ns + "_" + key
@@ -502,21 +409,6 @@ class MainActivity : Activity() {
     private fun safePkg(): String {
         require(selectedPackage.matches(Regex("[A-Za-z0-9_.]+"))) { "Pacote inválido." }
         return selectedPackage
-    }
-
-    private fun setOps(ops: List<String>, mode: String) {
-        val pkg = safePkg()
-        ops.forEach { op ->
-            val sk = "snapshot_op_" + pkg + "_" + op
-            if (!prefs.contains(sk)) {
-                val out = shell("cmd appops get " + pkg + " " + op)
-                val match = Regex("(?i)" + op + ":\\s*(allow|ignore|deny|default|foreground|errored)").find(out)
-                prefs.edit().putString(sk, match?.groupValues?.get(1)?.lowercase() ?: "default").commit()
-            }
-            shell("cmd appops set " + pkg + " " + op + " " + mode)
-            val check = shell("cmd appops get " + pkg + " " + op)
-            if (!check.contains(op + ": " + mode, true)) throw IllegalStateException("Android não confirmou AppOp " + op + ": " + check.trim())
-        }
     }
 
     private fun restoreOps(ops: List<String>) {
@@ -644,96 +536,6 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun setStretch(on: Boolean) {
-        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
-        Thread {
-            try {
-                val key = "display_size_before_stretch"
-                if (on) {
-                    if (!prefs.contains(key)) {
-                        val current = shell("wm size").trim()
-                        val override = Regex("Override size: (\\d+x\\d+)").find(current)?.groupValues?.get(1)
-                        prefs.edit().putString(key, override ?: "__RESET__").commit()
-                    }
-                    val sizeText = shell("wm size").trim()
-                    val physical = Regex("Physical size: (\\d+)x(\\d+)").find(sizeText)
-                        ?: throw IllegalStateException("Não consegui ler a resolução física.")
-                    val height = physical.groupValues[2].toInt()
-                    val width = (height * 4f / 3f).toInt()
-                    shell("wm size " + width + "x" + height)
-                    val verify = shell("wm size")
-                    if (!verify.contains(width.toString() + "x" + height)) throw IllegalStateException("O Android não confirmou o novo tamanho: " + verify)
-                    runOnUiThread { Toast.makeText(this, "Proporção lógica 4:3 aplicada. É uma alteração global temporária; use Restaurar para voltar.", Toast.LENGTH_LONG).show() }
-                } else {
-                    val previous = prefs.getString(key, "__RESET__") ?: "__RESET__"
-                    if (previous == "__RESET__") shell("wm size reset") else shell("wm size " + previous)
-                    prefs.edit().remove(key).commit()
-                    runOnUiThread { Toast.makeText(this, "Tamanho original da tela restaurado.", Toast.LENGTH_LONG).show() }
-                }
-            } catch (e: Exception) {
-                runOnUiThread { Toast.makeText(this, "Tela esticada: " + (e.message ?: "falha"), Toast.LENGTH_LONG).show() }
-            }
-        }.start()
-    }
-
-    private fun applyProfile(name: String) {
-        if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
-        if (name == "PERSONALIZADO") {
-            prefs.edit().putString(profilePrefKey(), name).apply()
-            Toast.makeText(this, "Personalizado: configure os controles individualmente.", Toast.LENGTH_LONG).show()
-            render(); return
-        }
-        val selected = when (name) {
-            "EXTREMO" -> listOf("anim_half", "blur")
-            "EQUILIBRADO" -> listOf("anim_half")
-            else -> listOf("anim_half", "background")
-        }
-        if (selectedPackage.isBlank()) {
-            Toast.makeText(this, "Escolha um jogo para aplicar o perfil por pacote.", Toast.LENGTH_LONG).show(); return
-        }
-        Thread {
-            try {
-                selected.forEach { id ->
-                    val opt = opts.first { it.id == id }
-                    applyBlocking(opt)
-                    prefs.edit().putBoolean("enabled_" + id, true).commit()
-                }
-                val pkg = safePkg()
-                when (name) {
-                    "EXTREMO" -> {
-                        applyGameDownscaleBlocking("0.7", "0.85")
-                        val maxHz = windowManager.defaultDisplay.supportedModes.maxOfOrNull { it.refreshRate } ?: 60f
-                        setSettings("system", mapOf("peak_refresh_rate" to maxHz.toString(), "min_refresh_rate" to maxHz.toString()))
-                        val out = shell("cmd game mode performance " + pkg)
-                        if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
-                    }
-                    "BATERIA" -> {
-                        applyGameDownscaleBlocking("0.7", "0.85")
-                        val out = shell("cmd game mode battery " + pkg)
-                        if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
-                    }
-                    else -> {
-                        restoreGameDownscaleBlocking()
-                        val out = shell("cmd game mode standard " + pkg)
-                        if (out.contains("Error", true) || out.contains("Unknown", true)) throw IllegalStateException(out)
-                    }
-                }
-                prefs.edit().putString(profilePrefKey(), name).commit()
-                runOnUiThread { Toast.makeText(this, "Perfil " + name + " aplicado.", Toast.LENGTH_LONG).show(); render() }
-            } catch (e: Exception) {
-                runOnUiThread { Toast.makeText(this, "Perfil incompleto: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show(); render() }
-            }
-        }.start()
-    }
-
-    private fun applyBlocking(opt: Opt) {
-        when (opt.id) {
-            "anim_half" -> setSettings("global", mapOf("animator_duration_scale" to "0.5", "transition_animation_scale" to "0.5", "window_animation_scale" to "0.5"))
-            "blur" -> setSettings("global", mapOf("disable_window_blurs" to "1"))
-            "background" -> setOps(listOf("RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND"), "ignore")
-        }
-    }
-
     private fun setAngle(on: Boolean) {
         if (selectedPackage.isBlank()) { Toast.makeText(this, "Escolha um jogo primeiro.", Toast.LENGTH_LONG).show(); return }
         if (!ready()) { Toast.makeText(this, "Conecte o Shizuku primeiro.", Toast.LENGTH_LONG).show(); return }
@@ -802,7 +604,6 @@ class MainActivity : Activity() {
                     if (previousSize == "__RESET__") shell("wm size reset") else shell("wm size " + previousSize)
                     prefs.edit().remove("display_size_before_stretch").commit()
                 }
-                opts.forEach { prefs.edit().putBoolean("enabled_" + it.id, false).apply() }
                 runOnUiThread { Toast.makeText(this, "Valores anteriores restaurados onde havia cópia salva.", Toast.LENGTH_LONG).show(); render() }
             } catch (e: Exception) {
                 runOnUiThread { Toast.makeText(this, "Restauração falhou: " + (e.message ?: "erro"), Toast.LENGTH_LONG).show() }
