@@ -110,162 +110,172 @@ class MainActivity : Activity() {
     private fun ready() = try { Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (_: Exception) { false }
 
     private fun render() {
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(28)); setBackgroundColor(bg) }
-        val scroll = ScrollView(this); scroll.addView(root); setContentView(scroll)
-        root.addView(text("RENDID", 28f, Color.WHITE, true))
-        root.addView(text("GAME SPACE • SHIZUKU • SEM ROOT", 10f, cyan, true))
-        gap(root, 16)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(20), dp(18), dp(30))
+            setBackgroundColor(bg)
+        }
+        val scroll = ScrollView(this)
+        scroll.addView(root)
+        setContentView(scroll)
+
+        val firstRun = !prefs.getBoolean("onboarding_complete", false)
+        if (firstRun) {
+            root.addView(text("RENDID", 32f, Color.WHITE, true))
+            root.addView(text("ANDROID PERFORMANCE ENGINE", 10f, cyan, true))
+            gap(root, 22)
+
+            val welcome = card()
+            welcome.addView(text("BEM-VINDO AO RENDID", 21f, Color.WHITE, true))
+            welcome.addView(text("Um painel de diagnóstico e otimização por dispositivo. O Rendid identifica o hardware, verifica as permissões e só libera ações compatíveis.", 13f, Color.LTGRAY))
+            gap(welcome, 14)
+            welcome.addView(text("1. INICIE O SHIZUKU", 13f, cyan, true))
+            welcome.addView(text(if (Shizuku.pingBinder()) "Shizuku está em execução." else "Abra o Shizuku e inicie o serviço por ADB ou depuração sem fio.", 11f, Color.LTGRAY))
+            gap(welcome, 7)
+            welcome.addView(button("ABRIR SHIZUKU", purple) {
+                val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                if (launch != null) startActivity(launch)
+                else Toast.makeText(this, "Instale o Shizuku oficial e inicie o serviço.", Toast.LENGTH_LONG).show()
+            })
+            gap(welcome, 12)
+            welcome.addView(text("2. AUTORIZE O RENDID", 13f, cyan, true))
+            welcome.addView(text(if (ready()) "Permissão concedida." else if (Shizuku.pingBinder()) "Shizuku detectado; falta conceder acesso ao Rendid." else "A autorização aparecerá depois que o Shizuku estiver iniciado.", 11f, Color.LTGRAY))
+            gap(welcome, 7)
+            welcome.addView(button("SOLICITAR PERMISSÃO SHIZUKU", panel2) {
+                if (Shizuku.pingBinder()) {
+                    try { Shizuku.requestPermission(1) }
+                    catch (e: Exception) { Toast.makeText(this, e.message ?: "Falha ao solicitar permissão.", Toast.LENGTH_LONG).show() }
+                } else {
+                    Toast.makeText(this, "Inicie o Shizuku primeiro.", Toast.LENGTH_LONG).show()
+                }
+            })
+            gap(welcome, 12)
+            welcome.addView(text("3. DETECÇÃO DO DISPOSITIVO", 13f, cyan, true))
+            val report = DeviceDiagnostics.collect(this)
+            welcome.addView(text(report.manufacturer + " " + report.model + "\n" + report.soc + " • Android " + report.android + " • " + report.ramGb + "\nGPU: " + report.glRenderer, 11f, Color.LTGRAY))
+            gap(welcome, 14)
+            welcome.addView(button("ENTRAR NO RENDID", purple) {
+                prefs.edit().putBoolean("onboarding_complete", true).apply()
+                render()
+            })
+            root.addView(welcome)
+
+            val note = card()
+            note.addView(text("SEM ROOT • SEM PROMESSAS FALSAS", 12f, cyan, true))
+            note.addView(text("Shizuku concede acesso shell limitado; não desbloqueia overclock, não remove proteção térmica e não força FPS em jogos. Cada função será liberada somente quando o Android confirmar que ela é suportada.", 11f, Color.LTGRAY))
+            root.addView(note)
+            return
+        }
+
+        root.addView(text("RENDID", 29f, Color.WHITE, true))
+        root.addView(text("GAME SPACE • CONTROLE POR DISPOSITIVO", 10f, cyan, true))
+        gap(root, 14)
+
+        val connection = card()
+        connection.addView(text(if (ready()) "SHIZUKU • AUTORIZADO" else if (Shizuku.pingBinder()) "SHIZUKU • AGUARDANDO AUTORIZAÇÃO" else "SHIZUKU • DESCONECTADO", 14f, if (ready()) cyan else Color.YELLOW, true))
+        connection.addView(text("Acesso shell sem root. A conexão é revalidada antes de cada operação.", 11f, Color.LTGRAY))
+        gap(connection, 8)
+        connection.addView(button(if (ready()) "ATUALIZAR CONEXÃO" else "CONECTAR / AUTORIZAR SHIZUKU", purple) {
+            if (!Shizuku.pingBinder()) {
+                val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+                if (launch != null) startActivity(launch)
+                else Toast.makeText(this, "Instale e inicie o Shizuku.", Toast.LENGTH_LONG).show()
+            } else if (!ready()) {
+                try { Shizuku.requestPermission(1) } catch (e: Exception) {
+                    Toast.makeText(this, e.message ?: "Falha na autorização.", Toast.LENGTH_LONG).show()
+                }
+            } else {
+                Toast.makeText(this, "Shizuku está conectado e autorizado.", Toast.LENGTH_SHORT).show()
+            }
+            render()
+        })
+        root.addView(connection)
 
         val game = card()
-        game.addView(text("JOGO SELECIONADO", 11f, cyan, true))
+        game.addView(text("JOGO / APLICATIVO ALVO", 12f, cyan, true))
         game.addView(text(selectedLabel, 19f, Color.WHITE, true))
-        game.addView(text(selectedPackage, 11f, Color.LTGRAY))
-        gap(game, 10)
-        game.addView(button("ESCOLHER JOGO INSTALADO", purple) { chooseGame() })
-        if (selectedPackage.isNotBlank()) { gap(game, 7); game.addView(button("ABRIR JOGO") { launchSelected() }) }
+        game.addView(text(if (selectedPackage.isBlank()) "Nenhum pacote selecionado" else selectedPackage, 11f, Color.LTGRAY))
+        gap(game, 8)
+        game.addView(button("ESCOLHER APLICATIVO INSTALADO", purple) { chooseGame() })
+        if (selectedPackage.isNotBlank()) {
+            gap(game, 6)
+            game.addView(button("ABRIR APLICATIVO") { launchSelected() })
+        }
         root.addView(game)
 
         val report = DeviceDiagnostics.collect(this)
-        val deviceCard = card()
-        deviceCard.addView(text("DIAGNÓSTICO REAL DO APARELHO", 14f, cyan, true))
-        deviceCard.addView(text(report.manufacturer + " " + report.model + " • " + report.device, 15f, Color.WHITE, true))
-        deviceCard.addView(text("SoC: " + report.soc + "\nAndroid " + report.android + " (API " + report.sdk + ") • RAM: " + report.ramGb + "\nGPU: " + report.glRenderer + "\n" + report.glVersion + "\n" + report.vulkan + "\nTela: " + report.maxHz + " • Thermal: " + report.thermal + "\nABI: " + report.abi, 11f, Color.LTGRAY))
-        gap(deviceCard, 8)
-        deviceCard.addView(button("TESTAR RECURSOS E PERMISSÕES COM SHIZUKU", purple) { runHardwareTests() })
-        root.addView(deviceCard)
+        val device = card()
+        device.addView(text("DIAGNÓSTICO DO DISPOSITIVO", 14f, cyan, true))
+        device.addView(text(report.manufacturer + " " + report.model + " • " + report.device, 14f, Color.WHITE, true))
+        device.addView(text("SoC: " + report.soc + "\nAndroid " + report.android + " (API " + report.sdk + ") • RAM " + report.ramGb + "\nGPU: " + report.glRenderer + "\n" + report.glVersion + "\n" + report.vulkan + "\nTela: " + report.maxHz + " • Térmica: " + report.thermal + "\nABI: " + report.abi, 11f, Color.LTGRAY))
+        gap(device, 8)
+        device.addView(button("TESTAR RECURSOS COM SHIZUKU", panel2) { runHardwareTests() })
+        root.addView(device)
 
-        val setup = card()
-        setup.addView(text("BEM-VINDO AO RENDID", 16f, Color.WHITE, true))
-        setup.addView(text("Configure o Shizuku e a permissão de sobreposição para usar os controles enquanto joga.", 11f, Color.LTGRAY))
-        gap(setup, 8)
-        setup.addView(button(if (Settings.canDrawOverlays(this)) "SOBREPOSIÇÃO AUTORIZADA" else "PERMITIR APARECER SOBRE OUTROS APPS", purple) {
-            if (!Settings.canDrawOverlays(this)) startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
+        val fps = card()
+        fps.addView(text("FPS / GAME MANAGER", 14f, cyan, true))
+        fps.addView(text("Modos do Android por aplicativo. A disponibilidade depende da versão do Android, da ROM e do jogo.", 11f, Color.LTGRAY))
+        gap(fps, 7)
+        fps.addView(button("MODO PERFORMANCE", purple) { setGameMode("performance") })
+        gap(fps, 5)
+        fps.addView(button("MODO BATERIA", panel2) { setGameMode("battery") })
+        gap(fps, 5)
+        fps.addView(button("MODO PADRÃO", panel2) { setGameMode("standard") })
+        gap(fps, 5)
+        fps.addView(button("PAPELÃO EXTREMO • DOWNSCALE DE JOGO", panel2) { setPaperMode(true) })
+        gap(fps, 5)
+        fps.addView(button("RESTAURAR DOWNSCALE", panel2) { setPaperMode(false) })
+        root.addView(fps)
+
+        val graphics = card()
+        graphics.addView(text("GPU / TELA / RENDERIZAÇÃO", 14f, purple, true))
+        graphics.addView(text("O Rendid lê a GPU e solicita apenas opções oferecidas pelo Android. ANGLE não garante melhora nem altera automaticamente o motor gráfico interno do jogo.", 11f, Color.LTGRAY))
+        gap(graphics, 7)
+        graphics.addView(button(if (prefs.getBoolean("angle_" + selectedPackage, false)) "RESTAURAR DRIVER ANGLE" else "SELECIONAR ANGLE PARA O JOGO", purple) {
+            setAngle(!prefs.getBoolean("angle_" + selectedPackage, false))
         })
-        gap(setup, 6)
-        setup.addView(button("INICIAR PAINEL FLUTUANTE") {
+        gap(graphics, 5)
+        graphics.addView(button("SOLICITAR MAIOR TAXA DE ATUALIZAÇÃO", panel2) { setMaxHz(true) })
+        gap(graphics, 5)
+        graphics.addView(button("RESTAURAR TAXA ANTERIOR", panel2) { setMaxHz(false) })
+        root.addView(graphics)
+
+        val system = card()
+        system.addView(text("TOQUE / SISTEMA / REDE", 14f, cyan, true))
+        system.addView(text("Ajustes reversíveis do Android. As alterações de sistema podem afetar outros aplicativos; as opções por jogo atuam somente no pacote escolhido.", 11f, Color.LTGRAY))
+        gap(system, 6)
+        opts.forEach { opt -> addToggle(system, opt) }
+        root.addView(system)
+
+        val overlay = card()
+        overlay.addView(text("PAINEL FLUTUANTE", 13f, cyan, true))
+        overlay.addView(text("Permissão de sobreposição é opcional e só é solicitada quando você ativa o painel.", 11f, Color.LTGRAY))
+        gap(overlay, 7)
+        overlay.addView(button(if (Settings.canDrawOverlays(this)) "INICIAR PAINEL FLUTUANTE" else "PERMITIR SOBREPOSIÇÃO", panel2) {
             if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Autorize aparecer sobre outros apps.", Toast.LENGTH_LONG).show()
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + packageName)))
             } else {
                 val i = Intent(this, GameOverlayService::class.java)
                 if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
             }
         })
-        root.addView(setup)
+        root.addView(overlay)
 
-        val gameTools = card()
-        gameTools.addView(text("BOOST DE JOGO • POR PACOTE", 14f, cyan, true))
-        gameTools.addView(text("Intervenções do Android Game Mode, quando suportadas pela ROM.", 11f, Color.LTGRAY))
-        gap(gameTools, 8)
-        gameTools.addView(button("TURBINAR JOGO • PERFORMANCE", purple) { setGameMode("performance") })
-        gap(gameTools, 6)
-        gameTools.addView(button("MODO BATERIA", panel2) { setGameMode("battery") })
-        gap(gameTools, 6)
-        gameTools.addView(button("PAPELÃO EXTREMO • ESCALA 70%", Color.rgb(93, 58, 145)) { setPaperMode(true) })
-        gap(gameTools, 6)
-        gameTools.addView(button("DESATIVAR PAPELÃO / RESTAURAR", panel2) { setPaperMode(false) })
-        gap(gameTools, 6)
-        gameTools.addView(button("HZ MÁXIMO DISPONÍVEL", panel2) { setMaxHz(true) })
-        gap(gameTools, 6)
-        gameTools.addView(button("RESTAURAR HZ ANTERIOR", panel2) { setMaxHz(false) })
-        gap(gameTools, 6)
-        gameTools.addView(button("TELA ESTICADA 4:3 • TESTE TEMPORÁRIO", panel2) { setStretch(true) })
-        gap(gameTools, 6)
-        gameTools.addView(button("RESTAURAR TAMANHO ORIGINAL DA TELA", panel2) { setStretch(false) })
-        root.addView(gameTools)
+        val library = card()
+        library.addView(text("BIBLIOTECA IMPORTADA • ZIP ORIGINAL", 14f, cyan, true))
+        library.addView(text("276 arquivos identificados: 78 scripts .sh, 67 documentos .txt, 41 APKs, 8 bibliotecas .so, 14 imagens JPG, 13 PNG, 2 vídeos, 2 arquivos .prop, 1 XAPK, 1 JSON e 1 XML, além de 48 arquivos sem extensão.", 11f, Color.LTGRAY))
+        gap(library, 7)
+        library.addView(text("Pastas organizadas: FPS-Locker, Boost Gaming, ChipOpt, HardwareTweak, GamingTweak, SystemTweaks, ZRAM, RAM++, módulos Brevent, comandos SetEdit, comandos Hayate, otimização manual, otimização suprema, debloat por fabricante e aplicativos auxiliares.", 11f, Color.LTGRAY))
+        gap(library, 7)
+        library.addView(text("STATUS: os arquivos foram inventariados, mas não serão executados cegamente. Há scripts que tentam alterar sysfs/kernel, remover apps, desativar limites térmicos ou usar root/Magisk. Cada recurso precisa ser revisado, adaptado ao fabricante e validado antes de virar botão.", 11f, Color.YELLOW))
+        root.addView(library)
 
-        val access = card()
-        access.addView(text(if (ready()) "SHIZUKU AUTORIZADO" else "SHIZUKU NÃO CONECTADO", 13f, if (ready()) cyan else Color.YELLOW, true))
-        access.addView(text("O Rendid usa o serviço shell do Shizuku. Não pede root, não altera DPI, resolução nem arquivos do jogo.", 11f, Color.LTGRAY))
-        if (!ready()) { gap(access); access.addView(button("CONECTAR SHIZUKU") {
-            if (Shizuku.pingBinder()) Shizuku.requestPermission(1) else Toast.makeText(this, "Inicie o Shizuku primeiro.", Toast.LENGTH_LONG).show()
-        }) }
-        root.addView(access)
-
-        val profile = card()
-        profile.addView(text("PERFIS", 12f, cyan, true))
-        profile.addView(text("Aplicam configurações reais descritas abaixo.", 11f, Color.LTGRAY))
-        listOf("EXTREMO", "EQUILIBRADO", "BATERIA", "PERSONALIZADO").chunked(2).forEach { pair ->
-            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            pair.forEach { name ->
-                line.addView(button(name, if (prefs.getString(profilePrefKey(), "EQUILIBRADO") == name) purple else panel2) { applyProfile(name) },
-                    LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), dp(5), dp(3), dp(2)) })
-            }
-            profile.addView(line)
-        }
-        root.addView(profile)
-
-        val settings = card()
-        settings.addView(text("OPÇÕES FUNCIONAIS", 13f, cyan, true))
-        settings.addView(text("Cada controle executa a alteração, lê o retorno do Android e guarda o valor anterior para restauração.", 11f, Color.LTGRAY))
-        gap(settings, 6)
-        opts.forEach { opt -> addToggle(settings, opt) }
-        root.addView(settings)
-
-        val angle = card()
-        angle.addView(text("PAPELÃO EXTREMO • ANGLE", 16f, cyan, true))
-        angle.addView(text("Seleciona ANGLE por pacote nas configurações do Android. Não cria sozinho textura pixelada; o efeito depende do driver e do jogo.", 11f, Color.LTGRAY))
-        gap(angle, 8)
-        angle.addView(button(if (prefs.getBoolean("angle_" + selectedPackage, false)) "RESTAURAR DRIVER ANTERIOR" else "ATIVAR ANGLE NESTE JOGO", purple) {
-            setAngle(!prefs.getBoolean("angle_" + selectedPackage, false))
-        })
-        root.addView(angle)
-
-        categories.forEach { (category, items) ->
-            val section = card()
-            val accent = when (category) {
-                "GPU" -> cyan
-                "TELA E RENDERIZAÇÃO", "VISUAL" -> purple
-                "ÁUDIO" -> Color.rgb(255, 180, 95)
-                "REDE" -> Color.rgb(100, 220, 160)
-                "TOQUE E CONTROLES" -> Color.rgb(255, 130, 180)
-                else -> Color.WHITE
-            }
-            section.addView(text(category + " • " + items.size + " AJUSTES", 13f, accent, true))
-            gap(section, 6)
-            items.forEachIndexed { index, item ->
-                val supported = when (item) {
-                    "Sem Desfoque", "Animações Leves", "Zero Animação", "Sem Sons do Sistema",
-                    "DNS Rápido", "DNS Sem Anúncios", "GPS Off no Jogo", "Apps de Fundo Restritos",
-                    "Rotação Travada", "Sem Vibração", "ANGLE Renderer", "Papelão Extremo" -> true
-                    else -> false
-                }
-                val detail = when (item) {
-                    "Papelão Extremo" -> "ANGLE por jogo; o efeito de textura depende do driver e do jogo."
-                    "ANGLE Renderer" -> "Seleção do driver ANGLE para o pacote escolhido."
-                    "Sem Desfoque", "Animações Leves", "Zero Animação", "Sem Sons do Sistema",
-                    "DNS Rápido", "DNS Sem Anúncios", "GPS Off no Jogo", "Apps de Fundo Restritos",
-                    "Rotação Travada", "Sem Vibração" -> "Disponível em OPÇÕES FUNCIONAIS."
-                    else -> "Ainda sem implementação compatível confirmada; não altera o aparelho."
-                }
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(0, dp(7), 0, dp(7))
-                }
-                val infoBox = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-                }
-                infoBox.addView(text(item, 12f, Color.WHITE, true))
-                infoBox.addView(text(detail, 10f, Color.LTGRAY))
-                row.addView(infoBox)
-                row.addView(text(if (supported) "DISPONÍVEL" else "EM DESENVOLVIMENTO", 9f,
-                    if (supported) cyan else Color.GRAY, true))
-                section.addView(row)
-                if (index < items.lastIndex) section.addView(View(this).apply {
-                    setBackgroundColor(Color.rgb(42, 51, 70))
-                }, LinearLayout.LayoutParams(-1, dp(1)))
-            }
-            root.addView(section)
-        }
-
-        val info = card()
-        info.addView(text("RECURSOS QUE NÃO VOU FINGIR QUE FUNCIONAM", 12f, cyan, true))
-        info.addView(text("Clock de GPU/CPU, overclock, desbloqueio térmico, MSAA forçado, conversão OpenGL→Vulkan, equalizador dentro do jogo, FPS/Hz forçado e ajustes proprietários exigem suporte específico do kernel, ROM, GPU ou jogo. Não existe comando universal Shizuku para isso. Esses itens permanecem indisponíveis até haver implementação compatível e teste.", 11f, Color.LTGRAY))
-        gap(info, 8)
-        info.addView(button("RESTAURAR TODAS AS OPÇÕES", Color.rgb(110, 45, 55)) { confirmRestore() })
-        root.addView(info)
+        val restore = card()
+        restore.addView(text("RESTAURAÇÃO E SEGURANÇA", 13f, cyan, true))
+        restore.addView(text("Cada ajuste suportado deve guardar o valor anterior e confirmar o retorno do Android. Use restauração para desfazer as alterações registradas.", 11f, Color.LTGRAY))
+        gap(restore, 7)
+        restore.addView(button("RESTAURAR CONFIGURAÇÕES SALVAS", Color.rgb(110, 45, 55)) { confirmRestore() })
+        root.addView(restore)
     }
 
     private fun addToggle(parent: LinearLayout, opt: Opt) {
