@@ -1902,6 +1902,113 @@
           "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
         }
       ]
+    },
+    {
+      "id": "display",
+      "title": "Tela e taxa de atualização",
+      "count": 2,
+      "description": "Controles de tela que o RENDID consegue solicitar ao Android: taxa de atualização do painel e downscale por jogo. A taxa final depende dos modos físicos do display, da ROM e do jogo.",
+      "tutorial": "1. Confira os Hz máximos detectados no diagnóstico. 2. Selecione um jogo antes de usar downscale. 3. Aplique uma opção por vez. 4. Confira a fluidez e a legibilidade. 5. Use restaurar para voltar ao estado anterior.",
+      "compatibility": "Shizuku autorizado. O Android/OEM pode ignorar ou limitar a solicitação. Downscale requer jogo selecionado e suporte do Game Mode.",
+      "sourceFolders": [
+        "FORÇAR REFRESH RATE",
+        "OTIMIZAÇÃO FULL FPS +"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "Taxa máxima da tela (Hz)",
+          "type": "Controle Android",
+          "description": "Solicita ao sistema o maior modo de atualização que o painel informa como suportado. Hz é a frequência da tela; não força um jogo a renderizar a mesma quantidade de FPS.",
+          "tutorial": "1. Abra o diagnóstico e confira os modos do display. 2. Conecte o Shizuku. 3. Toque em solicitar taxa máxima. 4. Abra o jogo e verifique a taxa real. 5. Use restaurar para desfazer.",
+          "requirements": "Shizuku autorizado; painel com modos múltiplos. Mais Hz pode consumir mais bateria.",
+          "status": "Ação implementada; resultado depende do fabricante.",
+          "action": "refresh_max"
+        },
+        {
+          "name": "Papelão / renderização reduzida",
+          "type": "Perfil por jogo",
+          "description": "Solicita uma escala de renderização menor para reduzir a carga gráfica. Pode deixar a imagem menos nítida e não garante aumento de FPS.",
+          "tutorial": "1. Escolha o jogo na tela inicial. 2. Conecte o Shizuku. 3. Aplique Papelão. 4. Feche e reabra o jogo. 5. Se houver problemas visuais, restaure a configuração.",
+          "requirements": "Shizuku autorizado, jogo selecionado e suporte do Game Mode da ROM.",
+          "status": "Ação implementada com restauração; compatibilidade variável.",
+          "action": "paper_mode"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Configurações e modos de jogo",
+      "count": 2,
+      "description": "Ajustes do Android aplicados por aplicativo, como Game Mode e seleção do driver ANGLE. São solicitações do sistema, não overclock nem desbloqueio universal.",
+      "tutorial": "1. Selecione o jogo correto. 2. Conecte e autorize Shizuku. 3. Leia o que cada modo altera. 4. Aplique somente uma configuração por vez. 5. Teste o jogo e reverta se houver instabilidade.",
+      "compatibility": "Algumas opções exigem Android compatível e podem ser ignoradas pela ROM ou pelo fabricante.",
+      "sourceFolders": [
+        "COMANDOS HAYATE BREVENT",
+        "COMANDOS SETEDIT",
+        "MÉTODO DARK ENERGY"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "Game Mode • Performance",
+          "type": "Modo Android por jogo",
+          "description": "Solicita ao Android o modo de jogo Performance para o aplicativo escolhido. O sistema decide quais políticas realmente aplica.",
+          "tutorial": "1. Escolha um jogo instalado. 2. Conecte o Shizuku. 3. Toque em aplicar Performance. 4. Feche e abra o jogo novamente. 5. Se quiser voltar ao padrão, use a opção Standard.",
+          "requirements": "Shizuku autorizado e comando Game Mode disponível na versão Android.",
+          "status": "Ação implementada; política final controlada pelo sistema.",
+          "action": "game_mode"
+        },
+        {
+          "name": "Driver gráfico ANGLE",
+          "type": "Configuração gráfica por jogo",
+          "description": "Solicita ao Android o driver ANGLE para o jogo selecionado, quando a ROM oferece essa opção. Não instala driver nem garante melhor desempenho.",
+          "tutorial": "1. Selecione o jogo. 2. Confira compatibilidade do sistema. 3. Aplique ANGLE. 4. Teste estabilidade e gráficos. 5. Desative a opção para restaurar o valor anterior.",
+          "requirements": "Shizuku autorizado, jogo selecionado e suporte da ROM/Android.",
+          "status": "Ação implementada com restauração do valor anterior.",
+          "action": "angle"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Outros módulos e ferramentas",
+      "count": 3,
+      "description": "Área para utilitários, pacotes de terceiros, limpeza, métodos de criadores e arquivos auxiliares presentes no pacote original. Cada item deve ser tratado como referência até passar por auditoria.",
+      "tutorial": "1. Abra o item e leia a descrição. 2. Confira origem, permissões e requisitos. 3. Não instale APK desconhecido nem execute scripts em lote. 4. Faça backup antes de qualquer alteração. 5. Prefira funções nativas e reversíveis do RENDID.",
+      "compatibility": "Arquivos de terceiros podem exigir root, fabricante específico ou versões antigas do Android. Itens não auditados ficam somente como documentação.",
+      "sourceFolders": [
+        "TODOS APPS",
+        "PACK DOS FAMOSOS",
+        "TOP 7 ARQUIVOS QUE VÃO LIMPAR O SEU ANDROID POR DENTRO"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "Limpeza e gerenciamento de aplicativos",
+          "type": "Ferramentas auxiliares",
+          "description": "Referências da coleção para gerenciamento e limpeza. Limpar cache não aumenta FPS automaticamente e remover apps do sistema pode causar falhas.",
+          "tutorial": "1. Identifique exatamente o aplicativo. 2. Prefira desinstalar apenas apps que você reconhece. 3. Não remova serviços essenciais. 4. Confira permissões e origem de qualquer APK.",
+          "requirements": "Ferramenta externa não verificada; nenhuma instalação automática.",
+          "status": "Somente documentação; sem execução no RENDID."
+        },
+        {
+          "name": "Pacotes e apps de terceiros",
+          "type": "APK / pacote externo",
+          "description": "Aplicativos distribuídos junto da coleção. O arquivo pode estar desatualizado ou não ter assinatura/origem verificável.",
+          "tutorial": "1. Verifique desenvolvedor e assinatura. 2. Analise permissões. 3. Confira arquitetura e versão Android. 4. Só instale se confiar na origem.",
+          "requirements": "Validação de assinatura, origem e compatibilidade antes da instalação.",
+          "status": "Bloqueado até auditoria."
+        },
+        {
+          "name": "Scripts e presets importados",
+          "type": "Scripts / configurações",
+          "description": "Comandos e presets da coleção original. O nome do arquivo não comprova que o ajuste funcione no seu aparelho.",
+          "tutorial": "1. Leia todo o conteúdo. 2. Identifique comandos root, ADB e Shizuku. 3. Confira fabricante e kernel. 4. Não execute alterações térmicas ou gravações em sysfs. 5. Exija restauração.",
+          "requirements": "Pode exigir root e caminhos específicos de kernel/fabricante.",
+          "status": "Somente referência; execução bloqueada."
+        }
+      ]
     }
   ]
 }
