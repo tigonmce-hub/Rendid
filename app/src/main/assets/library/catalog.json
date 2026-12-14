@@ -1418,6 +1418,490 @@
           "status": "Referência auditada pendente"
         }
       ]
+    },
+    {
+      "id": "yt-aim",
+      "title": "AIM_SUPER",
+      "count": 3,
+      "description": "Scripts de mira e resposta de entrada.",
+      "tutorial": "TUTORIAL DESTA PASTA: Os arquivos afirmam alterar mira. Não integrar automação de mira, injeção de eventos ou assistência automática. Somente leitura e auditoria.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/AIM_SUPER"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "AIM_SUPER • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Scripts de mira e resposta de entrada.",
+          "tutorial": "Os arquivos afirmam alterar mira. Não integrar automação de mira, injeção de eventos ou assistência automática. Somente leitura e auditoria.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-boost",
+      "title": "BOOST_GAMING",
+      "count": 10,
+      "description": "Módulo de otimização de terceiros com instalador, removedor e scripts auxiliares.",
+      "tutorial": "TUTORIAL DESTA PASTA: Revise Exe.sh e Remove.sh linha por linha. O removedor precisa reverter cada alteração. Não instalar até validar permissões e comandos.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/BOOST_GAMING"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "BOOST_GAMING • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Módulo de otimização de terceiros com instalador, removedor e scripts auxiliares.",
+          "tutorial": "Revise Exe.sh e Remove.sh linha por linha. O removedor precisa reverter cada alteração. Não instalar até validar permissões e comandos.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-chipopt",
+      "title": "CHIPOPT",
+      "count": 4,
+      "description": "Pacote de ajustes de chipset e componentes de hardware.",
+      "tutorial": "TUTORIAL DESTA PASTA: Identifique SoC, fabricante e kernel. Não aplique comandos de outro chipset nem altere sysfs sem suporte confirmado.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/CHIPOPT"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "CHIPOPT • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Pacote de ajustes de chipset e componentes de hardware.",
+          "tutorial": "Identifique SoC, fabricante e kernel. Não aplique comandos de outro chipset nem altere sysfs sem suporte confirmado.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-disable-limit",
+      "title": "DISABLE_LIMIT_PERF",
+      "count": 3,
+      "description": "Módulo que aparenta alterar limites de desempenho.",
+      "tutorial": "TUTORIAL DESTA PASTA: Qualquer tentativa de remover limite térmico ou proteção de energia fica bloqueada. Use apenas diagnóstico e monitoramento.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/DISABLE_LIMIT_PERF"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "DISABLE_LIMIT_PERF • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Módulo que aparenta alterar limites de desempenho.",
+          "tutorial": "Qualquer tentativa de remover limite térmico ou proteção de energia fica bloqueada. Use apenas diagnóstico e monitoramento.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-fps-locker",
+      "title": "FPS-Locker",
+      "count": 8,
+      "description": "Scripts e arquivos voltados a perfis de FPS.",
+      "tutorial": "TUTORIAL DESTA PASTA: Verifique jogo, pacote e limite suportado. O nome 120/144/240 FPS não significa que o jogo aceitará o valor.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/FPS-Locker"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "FPS-Locker • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Scripts e arquivos voltados a perfis de FPS.",
+          "tutorial": "Verifique jogo, pacote e limite suportado. O nome 120/144/240 FPS não significa que o jogo aceitará o valor.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-game-dashboard",
+      "title": "GAME_DASHBORD_OPTIMIZER",
+      "count": 3,
+      "description": "Configurações para painel e modo de jogo.",
+      "tutorial": "TUTORIAL DESTA PASTA: Confirme se o Android oferece Game Mode. Aplique somente perfis oficiais e restaure para padrão se o jogo ficar instável.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/GAME_DASHBORD_OPTIMIZER"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "GAME_DASHBORD_OPTIMIZER • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Configurações para painel e modo de jogo.",
+          "tutorial": "Confirme se o Android oferece Game Mode. Aplique somente perfis oficiais e restaure para padrão se o jogo ficar instável.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-gaming-script",
+      "title": "GAMING_SCRIPT",
+      "count": 3,
+      "description": "Scripts gerais para sessões de jogo.",
+      "tutorial": "TUTORIAL DESTA PASTA: Leia todos os comandos e requisitos. Não executar script desconhecido ou que grave em kernel sem suporte.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/GAMING_SCRIPT"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "GAMING_SCRIPT • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Scripts gerais para sessões de jogo.",
+          "tutorial": "Leia todos os comandos e requisitos. Não executar script desconhecido ou que grave em kernel sem suporte.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-gamingtweak",
+      "title": "GamingTweak",
+      "count": 4,
+      "description": "Coleção de ajustes de desempenho durante jogos.",
+      "tutorial": "TUTORIAL DESTA PASTA: Separe ajustes globais e por jogo. Faça backup e compare temperatura, estabilidade e consumo.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/GamingTweak"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "GamingTweak • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Coleção de ajustes de desempenho durante jogos.",
+          "tutorial": "Separe ajustes globais e por jogo. Faça backup e compare temperatura, estabilidade e consumo.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-gmsdoze",
+      "title": "GmsDoze",
+      "count": 3,
+      "description": "Ajustes relacionados a Google Mobile Services e modo Doze.",
+      "tutorial": "TUTORIAL DESTA PASTA: Não restringir Play Services sem avaliar login, notificações, localização, sincronização e jogos.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/GmsDoze"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "GmsDoze • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Ajustes relacionados a Google Mobile Services e modo Doze.",
+          "tutorial": "Não restringir Play Services sem avaliar login, notificações, localização, sincronização e jogos.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-hardwaretweak",
+      "title": "HardwareTweak",
+      "count": 5,
+      "description": "Leituras e ajustes relacionados ao hardware.",
+      "tutorial": "TUTORIAL DESTA PASTA: Use primeiro como diagnóstico. Frequências legíveis não autorizam escrita ou overclock.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/HardwareTweak"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "HardwareTweak • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Leituras e ajustes relacionados ao hardware.",
+          "tutorial": "Use primeiro como diagnóstico. Frequências legíveis não autorizam escrita ou overclock.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-limited-performance",
+      "title": "LIMITED_PEFORMANCE",
+      "count": 3,
+      "description": "Perfis com limites ou políticas de desempenho.",
+      "tutorial": "TUTORIAL DESTA PASTA: Não altere limites térmicos, corrente, energia ou frequências sem documentação específica do fabricante.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/LIMITED_PEFORMANCE"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "LIMITED_PEFORMANCE • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Perfis com limites ou políticas de desempenho.",
+          "tutorial": "Não altere limites térmicos, corrente, energia ou frequências sem documentação específica do fabricante.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-brevent-modules",
+      "title": "MÓDULOS BREVENT",
+      "count": 5,
+      "description": "Módulos de terceiros preparados para execução via Brevent.",
+      "tutorial": "TUTORIAL DESTA PASTA: Confira se o comando é compatível com shell sem root. Não executar scripts inteiros sem revisão.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/MÓDULOS BREVENT"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "MÓDULOS BREVENT • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Módulos de terceiros preparados para execução via Brevent.",
+          "tutorial": "Confira se o comando é compatível com shell sem root. Não executar scripts inteiros sem revisão.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-nrspeed",
+      "title": "NRSpeed",
+      "count": 4,
+      "description": "Módulo de rede e responsividade.",
+      "tutorial": "TUTORIAL DESTA PASTA: Meça ping, jitter e perda antes/depois. Rejeite comandos que prometem reduzir ping sem explicar o mecanismo.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/NRSpeed"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "NRSpeed • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Módulo de rede e responsividade.",
+          "tutorial": "Meça ping, jitter e perda antes/depois. Rejeite comandos que prometem reduzir ping sem explicar o mecanismo.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-pb-latency",
+      "title": "PB_LATENCY",
+      "count": 3,
+      "description": "Comandos relacionados a latência e responsividade.",
+      "tutorial": "TUTORIAL DESTA PASTA: Teste em uma rede e servidor constantes. Não aplicar ajustes TCP de kernel sem suporte.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/PB_LATENCY"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "PB_LATENCY • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Comandos relacionados a latência e responsividade.",
+          "tutorial": "Teste em uma rede e servidor constantes. Não aplicar ajustes TCP de kernel sem suporte.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-qboost",
+      "title": "QBOOST",
+      "count": 7,
+      "description": "Versões diferentes do pacote QBOOST.",
+      "tutorial": "TUTORIAL DESTA PASTA: Compare versões e arquivos antes de escolher. Não misture versões nem instale binários sem verificar assinatura.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/QBOOST"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "QBOOST • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Versões diferentes do pacote QBOOST.",
+          "tutorial": "Compare versões e arquivos antes de escolher. Não misture versões nem instale binários sem verificar assinatura.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-ram-plus",
+      "title": "RAM++",
+      "count": 3,
+      "description": "Ajustes e comandos de gerenciamento de RAM.",
+      "tutorial": "TUTORIAL DESTA PASTA: Confira memória disponível e comportamento do sistema. Limpeza repetida de processos pode piorar recargas.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/RAM++"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "RAM++ • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Ajustes e comandos de gerenciamento de RAM.",
+          "tutorial": "Confira memória disponível e comportamento do sistema. Limpeza repetida de processos pode piorar recargas.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-strike-boost",
+      "title": "STRIKE_BOOST",
+      "count": 3,
+      "description": "Módulo de boost de terceiros.",
+      "tutorial": "TUTORIAL DESTA PASTA: Audite o que altera e se há script de remoção. Não usar se desativa proteções térmicas ou escreve em caminhos não suportados.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/STRIKE_BOOST"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "STRIKE_BOOST • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Módulo de boost de terceiros.",
+          "tutorial": "Audite o que altera e se há script de remoção. Não usar se desativa proteções térmicas ou escreve em caminhos não suportados.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-system-tweaks",
+      "title": "SystemTweaks",
+      "count": 5,
+      "description": "Ajustes gerais de sistema e interface.",
+      "tutorial": "TUTORIAL DESTA PASTA: Valide cada chave Android/OEM. Guarde valor anterior e confirme a leitura após aplicar.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/SystemTweaks"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "SystemTweaks • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Ajustes gerais de sistema e interface.",
+          "tutorial": "Valide cada chave Android/OEM. Guarde valor anterior e confirme a leitura após aplicar.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-therdogs",
+      "title": "THERDOGS",
+      "count": 3,
+      "description": "Material de gerenciamento térmico.",
+      "tutorial": "TUTORIAL DESTA PASTA: Somente monitoramento seguro. Não desativar thermal throttling, sensores, limites de temperatura ou desligamento de emergência.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/THERDOGS"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "THERDOGS • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Material de gerenciamento térmico.",
+          "tutorial": "Somente monitoramento seguro. Não desativar thermal throttling, sensores, limites de temperatura ou desligamento de emergência.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-touch-ios",
+      "title": "TouchIosLite",
+      "count": 3,
+      "description": "Ajustes de toque inspirados em perfis de interface.",
+      "tutorial": "TUTORIAL DESTA PASTA: Taxa de amostragem é definida pelo hardware e fabricante. Não há comando universal que remova o atraso físico.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/TouchIosLite"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "TouchIosLite • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Ajustes de toque inspirados em perfis de interface.",
+          "tutorial": "Taxa de amostragem é definida pelo hardware e fabricante. Não há comando universal que remova o atraso físico.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-zram-mex",
+      "title": "ZRAM_MEX",
+      "count": 13,
+      "description": "Perfis de ZRAM em diferentes tamanhos.",
+      "tutorial": "TUTORIAL DESTA PASTA: Confira tamanho atual, algoritmo e suporte do kernel. Não escolher tamanho automaticamente com base apenas na RAM física.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/ZRAM_MEX"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "ZRAM_MEX • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Perfis de ZRAM em diferentes tamanhos.",
+          "tutorial": "Confira tamanho atual, algoritmo e suporte do kernel. Não escolher tamanho automaticamente com base apenas na RAM física.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
+    },
+    {
+      "id": "yt-fast-mode",
+      "title": "fast_mode",
+      "count": 3,
+      "description": "Perfil de resposta rápida e desempenho.",
+      "tutorial": "TUTORIAL DESTA PASTA: Verifique cada propriedade e compare consumo e estabilidade. Não tratar propriedades desconhecidas como otimizações reais.",
+      "compatibility": "Módulo original de terceiros. Compatibilidade e permissões variam; não executável automaticamente pelo RENDID.",
+      "sourceFolders": [
+        "MÉTODO DE OTIMIZAÇÃO DE YOUTUBERS/fast_mode"
+      ],
+      "folders": [],
+      "items": [
+        {
+          "name": "fast_mode • arquivos originais",
+          "type": "Módulo / pasta",
+          "description": "Perfil de resposta rápida e desempenho.",
+          "tutorial": "Verifique cada propriedade e compare consumo e estabilidade. Não tratar propriedades desconhecidas como otimizações reais.",
+          "requirements": "Leia os arquivos da pasta. Pode exigir Shizuku, ADB, root/Magisk, kernel ou chipset específico.",
+          "status": "Catálogo e tutorial disponíveis; execução bloqueada até auditoria."
+        }
+      ]
     }
   ]
 }
